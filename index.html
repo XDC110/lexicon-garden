@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lexicon Garden – Vườn từ vựng</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2e8b57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lexicon">
+<style>
+:root{--bg:#f6f3ea;--card:#fff;--ink:#1f2a24;--mute:#6b766f;--g:#2e8b57;--g2:#d9efe1;--r:#c0392b;--r2:#f8dcd8;--line:#e2ddd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201a;--card:#1d2b23;--ink:#eaf2ec;--mute:#9bb0a3;--g:#4fc283;--g2:#21402f;--r:#ff7b6b;--r2:#472724;--line:#2c3e34}}
+:root[data-theme="dark"]{--bg:#14201a;--card:#1d2b23;--ink:#eaf2ec;--mute:#9bb0a3;--g:#4fc283;--g2:#21402f;--r:#ff7b6b;--r2:#472724;--line:#2c3e34}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0}h2{font-size:18px;margin:20px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--g);color:#fff;cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.plot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 2px;text-align:center;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.plot span{display:block;font-size:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:12px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.big{font-size:56px;text-align:center}
+.sent{font-size:20px;text-align:center;margin:10px 0}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:13px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
+.opt.ok{border-color:var(--g);background:var(--g2)}.opt.no{border-color:var(--r);background:var(--r2)}
+input{width:100%;padding:13px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;text-align:center;margin-top:8px}
+.fb{margin-top:12px;padding:12px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--g2);color:var(--g)}.fb.no{background:var(--r2);color:var(--r)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:9px;background:var(--g2);color:var(--g);font-weight:600}
+.say{background:none;border:0;font-size:28px;cursor:pointer;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const W=[
+['borrow','mượn','🤝','Can I ___ your pen for a minute?'],
+['improve','cải thiện','📈','I read every day to ___ my vocabulary.'],
+['achieve','đạt được','🏆','She worked hard to ___ her goal.'],
+['challenge','thử thách','🧗','Learning a language is a big ___.'],
+['reliable','đáng tin cậy','🛠️','He is a ___ friend; he never lies.'],
+['schedule','lịch trình','🗓️','My ___ is full on Monday.'],
+['suggest','gợi ý','💡','I ___ we take a taxi.'],
+['appreciate','trân trọng','🙏','I really ___ your help.'],
+['avoid','tránh','🚧','Try to ___ sugary drinks.'],
+['delay','sự trì hoãn','⏳','Bad weather caused a long ___ at the airport.'],
+['afford','đủ khả năng chi trả','💸','I can’t ___ a new phone right now.'],
+['benefit','lợi ích','🎁','One big ___ of reading is a richer vocabulary.'],
+['trust','tin tưởng','🔒','You can ___ me with the secret.'],
+['require','yêu cầu','📋','This job will ___ good English.'],
+['manage','xoay xở, quản lý','🎛️','How do you ___ your time?'],
+['prevent','ngăn ngừa','🛑','Washing your hands helps ___ illness.'],
+['expect','mong đợi','🔮','I ___ it will rain tomorrow.'],
+['compare','so sánh','⚖️','Don’t ___ yourself to others.'],
+['recommend','giới thiệu, khuyên dùng','👍','Can you ___ a good restaurant?'],
+['brave','dũng cảm','🦁','The ___ girl jumped into the river.'],
+['curious','tò mò','🧐','Kids are naturally ___ about everything.'],
+['lonely','cô đơn','🌙','He felt ___ in the big city.'],
+['rough','khó khăn, gồ ghề','🪨','It was a ___ week at work.'],
+['fluent','trôi chảy','🗣️','She speaks ___ French.'],
+['habit','thói quen','🔁','Reading before bed is a good ___.'],
+['mistake','lỗi sai','❌','Everyone makes a ___ sometimes.'],
+['deadline','hạn chót','⏰','The ___ is Friday at noon.'],
+['journey','hành trình','🧳','The ___ took three days.'],
+['guilty','có lỗi','😔','I feel ___ about forgetting her birthday.'],
+['patient','kiên nhẫn','🧘','Please be ___; it takes time.']
+].map(a=>({w:a[0],v:a[1],e:a[2],s:a[3]}));
+const X={borrow:[1,'v','/ˈbɑːroʊ/','borrow sth from sb','mượn cái gì của ai'],improve:[2,'v','/ɪmˈpruːv/','improve your + skill','cải thiện kỹ năng của bạn'],achieve:[2,'v','/əˈtʃiːv/','achieve a goal','đạt được mục tiêu'],challenge:[2,'n','/ˈtʃælɪndʒ/','face a challenge','đối mặt với thử thách'],reliable:[3,'adj','/rɪˈlaɪəbl/','a reliable source','một nguồn đáng tin cậy'],schedule:[1,'n','/ˈskedʒuːl/','on schedule / behind schedule','đúng tiến độ / trễ tiến độ'],suggest:[1,'v','/səˈdʒest/','suggest + V-ing','gợi ý làm gì'],appreciate:[3,'v','/əˈpriːʃieɪt/','appreciate + V-ing / sth','trân trọng việc gì'],avoid:[1,'v','/əˈvɔɪd/','avoid + V-ing','tránh làm gì'],delay:[3,'n','/dɪˈleɪ/','a delay in sth','sự chậm trễ về việc gì'],afford:[3,'v','/əˈfɔːrd/','can’t afford to + V','không đủ khả năng làm gì'],benefit:[3,'n','/ˈbenɪfɪt/','benefit from sth','hưởng lợi từ cái gì'],trust:[1,'v','/trʌst/','trust sb to + V','tin ai sẽ làm gì'],require:[3,'v','/rɪˈkwaɪər/','require sb to + V','yêu cầu ai phải làm gì'],manage:[2,'v','/ˈmænɪdʒ/','manage to + V','xoay xở làm được việc gì'],prevent:[3,'v','/prɪˈvent/','prevent sb from + V-ing','ngăn ai làm gì'],expect:[1,'v','/ɪkˈspekt/','expect sb to + V','mong ai làm gì'],compare:[2,'v','/kəmˈper/','compare A with B','so sánh A với B'],recommend:[2,'v','/ˌrekəˈmend/','recommend + V-ing','khuyên nên làm gì'],brave:[1,'adj','/breɪv/','be brave enough to + V','đủ dũng cảm để làm gì'],curious:[2,'adj','/ˈkjʊriəs/','be curious about sth','tò mò về điều gì'],lonely:[1,'adj','/ˈloʊnli/','feel lonely','cảm thấy cô đơn'],rough:[3,'adj','/rʌf/','have a rough time','trải qua giai đoạn khó khăn'],fluent:[3,'adj','/ˈfluːənt/','be fluent in + language','thành thạo một ngôn ngữ'],habit:[1,'n','/ˈhæbɪt/','get into the habit of + V-ing','tạo thói quen làm gì'],mistake:[1,'n','/mɪˈsteɪk/','make a mistake','mắc lỗi'],deadline:[2,'n','/ˈdedlaɪn/','meet a deadline','kịp hạn chót'],journey:[1,'n','/ˈdʒɜːrni/','go on a journey','bắt đầu một hành trình'],guilty:[2,'adj','/ˈɡɪlti/','feel guilty about sth','cảm thấy có lỗi về việc gì'],patient:[2,'adj','/ˈpeɪʃnt/','be patient with sb','kiên nhẫn với ai']};
+W.forEach(q=>{const x=X[q.w];q.l=x[0];q.p=x[1];q.i=x[2];q.k=x[3];q.kv=x[4]});
+W.sort((a,b)=>a.l-b.l);
+const LV={1:'Level 1 · Cơ bản',2:'Level 2 · Trung cấp',3:'Level 3 · Nâng cao'};
+const POS={v:'động từ',n:'danh từ',adj:'tính từ'};
+const phraseQ=q=>`<span class="tag">Điền từ vào cụm / cấu trúc</span><div class="sent"><b>${q.k.replace(new RegExp(q.w,'gi'),'___')}</b></div><div class="mute" style="text-align:center">${q.kv}</div><input id="in" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ từ còn thiếu"><button class="btn" id="go" onclick="typed()">Kiểm tra</button>`;
+const IV=[0,1,3,7,16,35],STAGE=['🌰','🌱','🌿','🪴','🌳','🌸'],DAY=864e5;
+const app=document.getElementById('app');
+let S={c:{},xp:0,st:0,d:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('lexgarden')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('lexgarden',JSON.stringify(S))}catch(e){}};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const full=q=>q.s.replace('___',q.w);
+let queue=[],total=0,done=0,right=0,combo=0,answered=false,gained=0;
+
+function home(){
+  const now=Date.now(),seen=W.filter(q=>S.c[q.w]),due=seen.filter(q=>S.c[q.w].due<=now).length;
+  const fresh=W.length-seen.length,bloom=seen.filter(q=>S.c[q.w].b>=5).length;
+  app.innerHTML=`<h1>🌱 Lexicon Garden</h1><div class="mute">Gieo từ mới, ôn đúng lúc, nhìn khu vườn nở hoa.</div>
+  <div class="row" style="margin-top:12px"><div class="stat"><b>🔥 ${S.st}</b>ngày liên tiếp</div><div class="stat"><b>⭐ ${S.xp}</b>XP</div><div class="stat"><b>🌸 ${bloom}</b>từ đã nở</div></div>
+  <button class="btn" onclick="start()" ${due+fresh?'':'disabled'}>${due?`Ôn ${due} từ đến hạn`:'Gieo từ mới'}${due&&fresh?' + từ mới':''}</button>
+  <div class="mute" style="margin-top:6px">${due?'':'Chưa có từ đến hạn. '}Còn ${fresh} từ chưa gieo.</div>
+  <h2>Luyện nói &amp; nghe</h2><div class="row"><button class="btn alt" style="flex:1;margin-top:0" onclick="speakMenu('c')">🎤 Luyện giao tiếp</button><button class="btn alt" style="flex:1;margin-top:0" onclick="speakMenu('i')">🎓 IELTS Part 1</button></div>
+  <button class="btn alt" style="margin-top:8px" onclick="listenMenu()">🎧 Luyện nghe: shadowing &amp; chép chính tả</button>
+  ${[1,2,3].map(l=>{const L=W.filter(q=>q.l===l),n=L.filter(q=>S.c[q.w]&&S.c[q.w].b>=5).length;return `<h2>${LV[l]} <span class="mute">· ${n}/${L.length} đã nở</span></h2><div class="garden">${L.map(q=>{const c=S.c[q.w];return `<div class="plot"><span>${c?STAGE[c.b]:'⬜'}</span>${c?q.w:'???'}</div>`}).join('')}</div>`}).join('')}
+  ${phraseBook()}
+  <h2>Vì sao cách học này hiệu quả?</h2>
+  <div class="card mute" style="margin-top:0;font-size:14px">
+  <b>Lặp lại ngắt quãng</b> – từ khó quay lại sớm, từ dễ thưa dần (1, 3, 7, 16, 35 ngày).<br>
+  <b>Nhớ lại chủ động</b> – bạn phải gõ/chọn từ, không chỉ đọc lại.<br>
+  <b>Học trong ngữ cảnh</b> – mỗi từ nằm trong câu hoàn chỉnh.<br>
+  <b>Mã hóa kép</b> – emoji hình ảnh + nghe phát âm.<br>
+  <b>Độ khó tăng dần</b> – chọn đáp án, rồi gõ gợi ý, rồi chỉ nghe và gõ.<br>
+  <b>Sửa lỗi ngay</b> – từ sai được đưa lại cuối phiên để nhớ lại.</div>
+  <button class="btn alt" onclick="if(confirm('Xóa toàn bộ tiến độ?')){S={c:{},xp:0,st:0,d:''};save();home()}">Đặt lại tiến độ</button>`;
+}
+
+function start(){
+  const now=Date.now();
+  let due=W.filter(q=>S.c[q.w]&&S.c[q.w].due<=now).sort((a,b)=>S.c[a.w].due-S.c[b.w].due).slice(0,8);
+  const nw=W.filter(q=>!S.c[q.w]).slice(0,due.length<5?5:2);
+  queue=shuf([...due,...nw]);total=queue.length;done=0;right=0;combo=0;gained=0;step();
+}
+
+function head(){return `<div class="row" style="align-items:center"><button class="opt" style="width:auto;margin:0;padding:6px 12px" onclick="home()">✕</button><div class="bar" style="flex:1"><i style="width:${done/total*100}%"></i></div><span class="mute">🔥${combo}</span></div>`}
+
+function step(){
+  if(!queue.length)return end();
+  answered=false;const q=queue[0],c=S.c[q.w];
+  if(!c){
+    app.innerHTML=head()+`<div class="card"><span class="tag">Từ mới</span> <span class="tag">${LV[q.l]}</span><div class="big">${q.e}</div>
+    <div class="sent"><b style="font-size:30px">${q.w}</b><br><span class="mute">${q.i} · ${POS[q.p]}</span><br><span class="mute">${q.v}</span></div>
+    <button class="say" onclick="say('${q.w}')">🔊</button><div class="sent mute" style="font-size:17px">${full(q)}</div><div class="fb ok" style="font-weight:400;text-align:left">📌 <b>${q.k}</b><br>${q.kv}</div>
+    <button class="btn" onclick="S.c['${q.w}']={b:0,due:0};say('${q.w}');step()">Đã hiểu, thử nhớ ngay</button></div>`;
+    say(q.w);return;
+  }
+  const b=c.b,opts=()=>shuf([q,...shuf(W.filter(x=>x!==q)).slice(0,3)]);
+  let body='';
+  if(b===0){body=`<span class="tag">Chọn từ đúng trong câu</span><div class="big">${q.e}</div><div class="sent">${q.s}</div><div class="mute" style="text-align:center">${q.v}</div>`+opts().map(o=>`<button class="opt" onclick="pick(this,'${o.w}')">${o.w}</button>`).join('')}
+  else if(b===1){body=`<span class="tag">Nghĩa tiếng Việt → từ tiếng Anh</span><div class="big">${q.e}</div><div class="sent"><b>${q.v}</b></div>`+opts().map(o=>`<button class="opt" onclick="pick(this,'${o.w}')">${o.w}</button>`).join('')}
+  else if(b===2){body=`<span class="tag">Gõ từ còn thiếu</span><div class="sent">${q.s}</div><div class="mute" style="text-align:center">${q.v} · gợi ý: ${q.w[0]+' _'.repeat(q.w.length-1)}</div><input id="in" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ đáp án"><button class="btn" id="go" onclick="typed()">Kiểm tra</button>`}
+  else if(b>=3&&Math.random()<.5){body=phraseQ(q)}
+  else{body=`<span class="tag">Nghe và gõ từ bị ẩn</span><button class="say" style="font-size:56px;margin:12px auto" onclick="say('${q.s.replace('___',' blank ').replace(/'/g,'’')}')">🔊</button><div class="sent">${q.s}</div><input id="in" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ đáp án"><button class="btn" id="go" onclick="typed()">Kiểm tra</button>`}
+  app.innerHTML=head()+`<div class="card">${body}<div id="fb"></div></div>`;
+  const inp=document.getElementById('in');
+  if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')answered?nextQ():typed()}}
+}
+
+function pick(btn,w){if(answered)return;const q=queue[0],ok=w===q.w;
+  document.querySelectorAll('.opt').forEach(o=>{if(o.textContent===q.w)o.classList.add('ok')});
+  if(!ok)btn.classList.add('no');result(ok)}
+function typed(){if(answered)return;const q=queue[0],v=document.getElementById('in').value.trim().toLowerCase();if(!v)return;
+  const ok=v===q.w;const i=document.getElementById('in');i.disabled=true;i.style.borderColor=ok?'var(--g)':'var(--r)';result(ok)}
+
+function result(ok){
+  answered=true;const q=queue[0],c=S.c[q.w];
+  if(ok){c.b=Math.min(5,c.b+1);c.due=Date.now()+IV[c.b]*DAY;const g=10+Math.min(combo,5)*2;S.xp+=g;gained+=g;combo++;right++;done++;queue.shift()}
+  else{c.b=Math.max(0,c.b-1);c.due=0;combo=0;queue.shift();queue.push(q)}
+  save();say(q.w);
+  const go=document.getElementById('go');if(go)go.remove();
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✓ Chính xác! +'+(10+Math.min(combo-1,5)*2)+' XP':'✗ Đáp án: <u>'+q.w+'</u> – từ này sẽ quay lại cuối phiên'}<div style="font-weight:400;margin-top:4px">${full(q)}<br>${q.v}<br>${q.i} · ${POS[q.p]}<br>📌 ${q.k}</div></div><button class="btn" onclick="nextQ()" autofocus>Tiếp tục</button>`;
+}
+function nextQ(){if(answered)step()}
+
+function end(){
+  const t=new Date().toDateString(),y=new Date(Date.now()-DAY).toDateString();
+  if(S.d!==t){S.st=S.d===y?S.st+1:1;S.d=t}save();
+  app.innerHTML=`<div class="card" style="text-align:center"><div class="big">🌸</div><h1>Hoàn thành phiên học!</h1>
+  <p>Đúng ngay lần đầu: <b>${right}/${total}</b> từ<br>+${gained} XP · 🔥 ${S.st} ngày liên tiếp</p>
+  <p class="mute">Ngày mai quay lại để ôn những từ đến hạn: đó là lúc việc ôn tập hiệu quả nhất.</p>
+  <button class="btn" onclick="home()">Về khu vườn</button></div>`;
+}
+/* ===== Luyện nói ===== */
+const QB={
+c:{1:['What did you do today?','What is your favorite food and why?','How do you usually get to work or school?','Tell me about your best friend.','What do you do on weekends?','Can you introduce yourself?'],
+2:['Describe a trip you really enjoyed.','What are the pros and cons of working from home?','How do you deal with stress?','Tell me about a problem you solved recently.','What skill would you like to learn and why?','How has technology changed your daily life?'],
+3:['Do you think social media does more harm than good?','How can cities become more environmentally friendly?','Should students be allowed to choose all their subjects?','What makes a person truly successful?','How important is it to learn about other cultures?','Would you rather have a high salary or a job you love?']},
+i:{1:['Where is your hometown?','Do you work or are you a student?','What do you like to do in your free time?','What is your favorite season?','Do you like cooking?','How do you usually spend your mornings?'],
+2:['Do you prefer to stay at home or go out in the evenings? Why?','How often do you use public transport?','What kind of music do you enjoy listening to?','Has your hometown changed much in recent years?','Do you think you are good at managing your time?','Is it easy to make friends where you live?'],
+3:['Do you think people spend too much time on their phones?','How do you feel about the weather in your country?','Would you like to change your job or your studies in the future?','Why is sleep important to you?','Do you often read the news? Why or why not?','How do you think your daily routine will change in ten years?']}};
+const LVN={1:'Dễ (A2)',2:'Trung bình (B1)',3:'Khó (B2+)'},IBN={1:'Band 5.0 – 5.5',2:'Band 6.0 – 6.5',3:'Band 7.0+'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TA='width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-top:8px';
+let SP={m:'c',lv:1,q:'',txt:'',dur:0,rec:false,t0:0};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+(async()=>{try{if(!window.claude||!claude.use)return;
+  SP.dict=await claude.use('dictation');SP.ai=await claude.use('sample');
+  if(SP.dict){SP.dict.onPartial(({text})=>live(text));SP.dict.onFinal(({text})=>{SP.txt=((SP.txt||'')+' '+text).trim();live('')});SP.dict.onState(({state})=>{if(state==='idle')ended()})}
+}catch(e){}})();
+const live=p=>{const t=document.getElementById('tx');if(t)t.value=((SP.txt||'')+' '+p).trim()};
+const note=m=>{const e=document.getElementById('mt');if(e)e.textContent=m};
+const micUI=()=>{const b=document.getElementById('mic');if(b)b.textContent=SP.rec?'⏹ Dừng nói':'🎤 Bắt đầu nói'};
+function ended(){if(SP.rec){SP.dur+=(Date.now()-SP.t0)/1000;SP.rec=false}micUI()}
+async function stopMic(){ended();try{if(SP.dict)await SP.dict.stop();if(SP.r)SP.r.stop();if(SP.mr&&SP.mr.state==='recording'){SP.mr.stop();await SP.rp}}catch(e){}}
+
+function speakMenu(m){SP.m=m;SP.q='';
+  app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="home()">← Về vườn</button>
+  <h1>${m==='c'?'🎤 Luyện giao tiếp':'🎓 IELTS Speaking Part 1'}</h1>
+  <div class="mute">Chọn level, nhận câu hỏi ngẫu nhiên, trả lời bằng giọng nói rồi xem điểm và góp ý.</div>`+
+  [1,2,3].map(l=>`<button class="btn alt" onclick="speakQ(${l})">${m==='c'?LVN[l]:IBN[l]}</button>`).join('')+
+  `<div class="mute" style="margin-top:12px">Dùng Chrome hoặc Edge để nói trực tiếp. Nếu không có micro, bạn vẫn có thể gõ câu trả lời.</div>`}
+
+function speakQ(l){SP.lv=l;SP.txt='';SP.dur=0;SP.rec=false;
+  const L=QB[SP.m][l].filter(x=>x!==SP.q);SP.q=L[Math.floor(Math.random()*L.length)];
+  app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="speakMenu('${SP.m}')">← Chọn level</button>
+  <div class="card"><span class="tag">${SP.m==='c'?LVN[l]:IBN[l]}</span>
+  <div class="sent"><b>${esc(SP.q)}</b></div><button class="say" onclick="say(SP.q)">🔊</button>
+  <button class="btn" id="mic" onclick="mic()">🎤 Bắt đầu nói</button><button class="opt" style="margin-top:6px;text-align:center" onclick="diag()">🔍 Kiểm tra micro</button>
+  <div class="mute" id="mt" style="text-align:center;margin-top:6px">Nói tiếng Anh, 2 đến 4 câu. Bạn có thể sửa lại chữ trước khi chấm.</div>
+  <textarea id="tx" rows="5" style="${TA}" placeholder="Câu trả lời của bạn…" oninput="SP.txt=this.value"></textarea>
+  <button class="btn" onclick="grade()">Chấm điểm</button>
+  <button class="btn alt" onclick="speakQ(${l})">Câu hỏi khác</button><div id="res"></div></div>`}
+
+function mic(){
+  if(SP.rec){stopMic();return}
+  const tx=$id('tx');SP.txt=tx.value.trim();SP.t0=Date.now();SP.rec=true;SP.fb=false;micUI();
+  const msg={'not-allowed':'Micro đang bị chặn.','service-not-allowed':'Micro đang bị chặn.','no-speech':'Chưa nghe thấy giọng nói, hãy nói gần micro hơn.','network':'Nhận giọng nói cần kết nối mạng.','audio-capture':'Không tìm thấy micro.','unsupported':'Ứng dụng hoặc trình duyệt này không hỗ trợ nhận giọng nói tự động.'};
+  const fail=why=>{SP.rec=false;micUI();note((msg[why]||'Không bật được nhận giọng nói tự động.')+' Bấm “Kiểm tra micro” để biết lý do, hoặc chạm vào ô trả lời rồi dùng nút micro trên bàn phím.');tx.focus()};
+  const canRec=!ART&&navigator.mediaDevices&&window.MediaRecorder;
+  if(SP.dict){SP.dict.start().catch(e=>fail(e&&e.code==='not_granted'?'not-allowed':''))}
+  else if(SR&&!SP.noSR){try{const r=SP.r=new SR(),base=SP.txt;r.lang='en-US';r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){if(e.results[i].isFinal)f+=e.results[i][0].transcript+' ';else p+=e.results[i][0].transcript}SP.txt=(base+' '+f).trim();live(p)};
+    r.onend=()=>{if(!SP.fb)ended()};
+    r.onerror=e=>{if(e.error==='no-speech'){fail('no-speech');return}SP.noSR=true;if(canRec){SP.fb=true;SP.rec=false;recStart()}else fail(e.error)};
+    r.start()}catch(e){SP.noSR=true;canRec?recStart():fail('')}}
+  else if(canRec)recStart();
+  else fail('unsupported');
+}
+
+async function grade(){
+  if(SP.rec)await stopMic();
+  const t=document.getElementById('tx').value.trim(),n=(t.match(/\S+/g)||[]).length,res=document.getElementById('res');
+  if(n<3){note('Hãy trả lời ít nhất một câu (nói hoặc gõ) trước khi chấm.');return}
+  res.innerHTML='<div class="mute" style="margin-top:12px">Đang chấm điểm…</div>';
+  let r=null;
+  if(SP.ai){try{r=await aiGrade(t)}catch(e){r=null}}
+  const src=r?'ai':'local';if(!r)r=localGrade(t);
+  showRes(r,t,src,n);
+}
+
+async function aiGrade(t){
+  const ie=SP.m==='i',n=(t.match(/\S+/g)||[]).length,wpm=SP.dur>3?Math.round(n/SP.dur*60):0;
+  const p=`You are a strict but kind English speaking examiner. Mode: ${ie?'IELTS Speaking Part 1 (target '+IBN[SP.lv]+')':'everyday conversation (level '+LVN[SP.lv]+')'}.
+Question: ${SP.q}
+Learner answer (speech-to-text transcript, so ignore missing punctuation and capitalization): ${t}
+Speaking speed: ${wpm?wpm+' words per minute':'unknown (typed)'}.
+Return ONLY JSON: {"content":0-10,"fluency":0-10,"vocab":0-10,"grammar":0-10,"band":number from 0 to 9 in steps of 0.5,"tips":["3 short tips in Vietnamese"],"fixes":[{"from":"learner sentence","to":"corrected sentence"}],"better":"an improved natural answer in English, 2-4 sentences, matching the level"}
+"fixes" has at most 3 items and is [] if there are no errors. Do not judge pronunciation.`;
+  const j=await Promise.race([SP.ai.json(p),new Promise((_,rj)=>setTimeout(()=>rj('timeout'),45000))]);
+  if(!j||typeof j.content!=='number')return null;
+  const c=x=>Math.max(0,Math.min(10,Number(x)||0));
+  return{content:c(j.content),fluency:c(j.fluency),vocab:c(j.vocab),grammar:c(j.grammar),band:Number(j.band)||0,tips:Array.isArray(j.tips)?j.tips.slice(0,3):[],fixes:Array.isArray(j.fixes)?j.fixes.slice(0,3):[],better:j.better||''};
+}
+
+function localGrade(t){
+  const w=t.toLowerCase().match(/[a-z’']+/g)||[],n=w.length,u=new Set(w).size,T={1:25,2:40,3:55}[SP.lv];
+  const stop=new Set('what your you the and how does did for with that this have has are was were about why when where which would could should can will tell'.split(' '));
+  const kws=(SP.q.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!stop.has(x));
+  const hit=kws.filter(k=>w.some(x=>x.startsWith(k.slice(0,Math.max(4,k.length-2))))).length;
+  const j=' '+w.join(' ')+' ',con=['because','however','although','also','but','so','while','actually','then','usually','sometimes','if','when','which','that','for example','i think','in my opinion'].filter(c=>j.includes(' '+c+' ')).length;
+  const fill=w.filter(x=>['um','uh','er','erm'].includes(x)).length,lng=w.filter(x=>x.length>=7).length;
+  const learned=W.filter(q=>S.c[q.w]&&w.includes(q.w)).length,wpm=SP.dur>3?n/SP.dur*60:0;
+  const rep=w.filter((x,i)=>i&&x===w[i-1]).length,cl=x=>Math.max(1,Math.min(10,Math.round(x*10)/10));
+  let flu=3+4*Math.min(1,n/T)+Math.min(3,con*.8)-fill*.7;if(wpm)flu+=(wpm>=80&&wpm<=170)?1:-1;
+  const tips=[];
+  if(n<T)tips.push('Câu trả lời hơi ngắn. Hãy thêm lý do hoặc ví dụ để đạt khoảng '+T+' từ.');
+  if(con<2)tips.push('Dùng thêm từ nối như because, however, for example để câu trả lời mạch lạc hơn.');
+  if(fill>1)tips.push('Bạn dùng nhiều âm đệm (um, uh). Hãy dừng ngắn thay vì kéo âm.');
+  if(wpm&&wpm<80)tips.push('Bạn nói hơi chậm. Thử nói liền mạch hơn, khoảng 100 đến 140 từ mỗi phút.');
+  if(wpm>170)tips.push('Bạn nói hơi nhanh. Hãy chậm lại để rõ ràng hơn.');
+  if(!learned)tips.push('Thử dùng một vài từ đã học trong khu vườn để được cộng thêm điểm.');
+  if(!tips.length)tips.push('Rất tốt! Hãy thử level cao hơn.');
+  return{content:cl(2+6*Math.min(1,n/T)+(kws.length?2*hit/kws.length:1)),fluency:cl(flu),vocab:cl(3+5*(u/Math.max(n,1))+Math.min(2,lng*.4)+learned*.5),grammar:cl(5.5+Math.min(2.5,con*.6)+(n>=T?1:0)-rep),tips:tips.slice(0,3),fixes:[],better:'',band:0};
+}
+
+function showRes(r,t,src,n){
+  const ov=(r.content+r.fluency+r.vocab+r.grammar)/4,ie=SP.m==='i';
+  const band=(src==='ai'&&r.band)?r.band:Math.min(9,Math.round(ov*.9*2)/2);
+  const w=t.toLowerCase().match(/[a-z’']+/g)||[],learned=W.filter(q=>S.c[q.w]&&w.includes(q.w)).length;
+  const xp=Math.round(ov*3)+learned*5;S.xp+=xp;save();
+  const wpm=SP.dur>3?Math.round(n/SP.dur*60):0;
+  const bar=(k,v)=>`<div style="margin-top:8px"><div class="row" style="justify-content:space-between"><span>${k}</span><b>${(Math.round(v*10)/10).toFixed(1)}</b></div><div class="bar"><i style="width:${v*10}%"></i></div></div>`;
+  document.getElementById('res').innerHTML=`<div class="card" style="margin-top:14px;text-align:center"><div class="mute">${ie?'Band ước lượng':'Điểm tổng'}</div>
+  <div class="big" style="font-size:44px">${ie?band.toFixed(1):ov.toFixed(1)+'/10'}</div>
+  <div class="mute">${n} từ${wpm?' · '+wpm+' từ/phút':''} · +${xp} XP${learned?' (dùng '+learned+' từ đã học)':''}</div></div>
+  <div style="margin-top:8px">${bar('Nội dung',r.content)}${bar('Lưu loát',r.fluency)}${bar('Từ vựng',r.vocab)}${bar('Ngữ pháp',r.grammar)}</div>
+  <h2>Góp ý</h2>${r.tips.map(x=>`<div class="fb ok" style="font-weight:400;margin-top:6px">${esc(x)}</div>`).join('')}
+  ${r.fixes.length?'<h2>Sửa lỗi</h2>'+r.fixes.map(f=>`<div class="fb no" style="font-weight:400;margin-top:6px">${esc(f.from)}<br>→ <b>${esc(f.to)}</b></div>`).join(''):''}
+  ${r.better?`<h2>Câu trả lời mẫu</h2><div class="card" style="margin-top:0">${esc(r.better)}<button class="say" onclick="say(this.dataset.t)" data-t="${esc(r.better)}">🔊</button></div>`:''}
+  <div class="mute" style="margin-top:10px;font-size:13px">${src==='ai'?'Chấm bởi AI dựa trên bản ghi giọng nói của bạn.':'Chấm ước lượng ngoại tuyến (độ dài, từ nối, từ vựng, tốc độ).'} Phát âm chưa được chấm. Điểm chỉ mang tính tham khảo.</div>
+  <button class="btn" onclick="speakQ(${SP.lv})">Câu hỏi mới</button>`;
+}
+
+/* ===== Cụm từ mỗi ngày ===== */
+function phraseBook(){
+  const t0=new Date();t0.setHours(0,0,0,0);const td=t0.getTime();
+  if(!S.pd||!S.po||S.po.length!==W.length){S.pd=td;S.po=[1,2,3].flatMap(l=>shuf(W.filter(q=>q.l===l)).map(q=>q.w));save()}
+  const n=S.po.length,day=Math.max(0,Math.round((td-S.pd)/DAY)),idx=day%n,get=w=>W.find(x=>x.w===w),q=get(S.po[idx]);
+  const past=S.po.slice(0,idx).reverse().map(get);
+  return `<h2>📌 Cụm từ hôm nay <span class="mute">· ngày ${day+1}</span></h2>
+  <div class="card" style="margin-top:0;text-align:center"><span class="tag">${LV[q.l]}</span>
+  <div class="sent"><b style="font-size:24px">${q.k}</b></div><div>${q.kv}</div>
+  <div class="mute" style="margin:6px 0">Ví dụ: ${full(q)}</div><button class="say" onclick="say(this.dataset.t)" data-t="${q.k}">🔊</button></div>
+  <div class="mute" style="margin-top:6px">Mỗi ngày một cụm ngẫu nhiên, đi từ dễ đến khó. Quay lại ngày mai để nhận cụm mới.</div>
+  ${past.length?'<h2>Các cụm đã qua</h2>'+past.map(p=>`<div class="card" style="margin:6px 0;padding:10px 14px"><b>${p.k}</b> <span class="mute">· ${p.kv}</span></div>`).join(''):''}`;
+}
+
+/* ===== Luyện nghe ===== */
+const SAMPLES=['I usually wake up at six o’clock. After breakfast, I walk to the bus stop. The ride to work takes about thirty minutes. I enjoy listening to music on the way.',
+'Learning a language takes time and patience. Don’t be afraid to make mistakes. Every mistake is a chance to improve. Practice a little every day.',
+'Technology has changed the way we communicate. People can now talk to friends across the world instantly. However, some people worry that we spend too much time on our phones.'];
+const YT=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/,IG=/instagram\.com\/(p|reel|reels|tv)\/([\w-]+)/;
+let LS={r:1,k:'',s:[],i:0,sc:[],t:0,m:'d'};
+const $id=i=>document.getElementById(i),BT='flex:1;margin:0;padding:8px;text-align:center';
+window.addEventListener('message',e=>{if(typeof e.data!=='string'||!/youtube/.test(e.origin))return;try{const d=JSON.parse(e.data);if(d.info&&typeof d.info.currentTime==='number')LS.t=d.info.currentTime}catch(_){}});
+const yc=(f,a)=>{const y=$id('yf');if(y)y.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*')};
+
+function listenMenu(){LS={r:1,k:'',s:[],i:0,sc:[],t:0,m:'d'};
+  app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="home()">← Về vườn</button><h1>🎧 Luyện nghe</h1>
+  <div class="mute">Dán link YouTube hoặc Instagram (hoặc chọn file từ máy), dán lời thoại, rồi luyện shadowing hoặc chép chính tả.</div>
+  <input id="lu" placeholder="Dán link YouTube hoặc Instagram" style="text-align:left;font-size:16px">
+  <button class="btn alt" onclick="openSrc()">Mở link</button>
+  <label class="btn alt" style="display:block;text-align:center;cursor:pointer;margin-top:8px">📁 Chọn file âm thanh/video từ máy<input type="file" accept="audio/*,video/*" hidden onchange="openFile(this)"></label>
+  <div id="pl" style="margin-top:10px"></div><div class="mute" id="ln"></div>
+  <h2>Tốc độ nghe</h2><div class="row">${[.5,.75,1,1.25,1.5].map(r=>`<button class="opt" data-r="${r}" style="${BT}" onclick="setRate(${r})">${r}x</button>`).join('')}</div>
+  <div class="row" style="margin-top:6px"><button class="opt" style="${BT}" onclick="skip(-5)">⏪ 5 giây</button><button class="opt" style="${BT}" onclick="skip(5)">5 giây ⏩</button></div>
+  <div class="row" style="margin-top:6px"><button class="opt" style="${BT}" onclick="ab('A')">📍 Đặt A</button><button class="opt" style="${BT}" onclick="ab('B')">📍 Đặt B và lặp</button><button class="opt" style="${BT}" onclick="ab('x')">✖ Hủy lặp</button></div>
+  <h2>Lời thoại (transcript)</h2>
+  <div class="mute" style="font-size:13px">YouTube: bấm ⋯ dưới video, chọn “Hiện bản ghi”, rồi sao chép dán vào đây. Web không tự lấy được phụ đề.</div>
+  <div class="row" style="margin-top:6px"><button class="btn alt" id="ag" style="flex:1;margin:0" onclick="autoSub()">🎙 Tạo phụ đề tự động</button><button class="btn alt" style="flex:1;margin:0" onclick="$id('tr').value=''">Xóa lời thoại</button></div>
+  <button class="opt" style="margin-top:6px;text-align:center" onclick="diag()">🔍 Kiểm tra micro</button>
+  <div class="mute" id="as" style="font-size:13px">Chọn file video/âm thanh từ máy rồi bấm nút: web tự chép lời bằng mô hình chạy ngay trên máy (chỉ ở bản độc lập, lần đầu tải khoảng 40 MB, có thể đứng hình một lúc). Với link YouTube/Instagram web không lấy được âm thanh: dùng “Hiện bản ghi” của YouTube, hoặc phát video bằng loa ngoài khi chưa chọn file.</div>
+  <textarea id="tr" rows="6" style="${TA}" placeholder="Dán lời thoại tiếng Anh ở đây…"></textarea>
+  <div class="row" style="margin-top:6px">${SAMPLES.map((s,i)=>`<button class="opt" style="${BT}" onclick="$id('tr').value=SAMPLES[${i}]">Bài mẫu ${i+1}</button>`).join('')}</div>
+  <div class="row"><button class="btn" style="flex:1" onclick="lstart('s')">🗣 Shadowing</button><button class="btn" style="flex:1" onclick="lstart('d')">✍️ Chép chính tả</button></div><div id="lp"></div>`;
+  setRate(1)}
+
+function openSrc(){const u=$id('lu').value.trim(),ln=$id('ln');let m;
+  if(m=u.match(YT)){LS.k='yt';$id('pl').innerHTML=`<iframe id="yf" src="https://www.youtube.com/embed/${m[1]}?enablejsapi=1&playsinline=1&rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    $id('yf').onload=()=>{$id('yf').contentWindow.postMessage('{"event":"listening","id":1}','*');setTimeout(()=>setRate(LS.r),800)};
+    ln.textContent='Nếu khung video không hiện, hãy dùng file từ máy hoặc nghe bằng nút 🔊 khi luyện.'}
+  else if(m=u.match(IG)){LS.k='ig';$id('pl').innerHTML=`<iframe src="https://www.instagram.com/${m[1]==='reels'?'reel':m[1]}/${m[2]}/embed" style="width:100%;height:520px;border:0;border-radius:12px" allowfullscreen></iframe>`;
+    ln.textContent='Instagram không cho chỉnh tốc độ trong khung nhúng. Để nghe chậm, dùng nút 🔊 ở phần luyện (đọc lời thoại bằng giọng máy, đúng tốc độ bạn chọn).'}
+  else{ln.textContent='Link chưa đúng. Hãy dán link YouTube (watch, youtu.be, shorts) hoặc Instagram (post, reel).'}}
+function openFile(inp){const f=inp.files[0];if(!f)return;LS.k='file';LS.f=f;
+  const tag=f.type.startsWith('audio')?'audio':'video';
+  $id('pl').innerHTML=`<${tag} id="vd" controls playsinline src="${URL.createObjectURL(f)}" style="width:100%;border-radius:12px"></${tag}>`;
+  $id('ln').textContent='Chỉ dùng file bạn có quyền sử dụng.';vd_loop();setRate(LS.r)}
+function setRate(r){LS.r=r;document.querySelectorAll('[data-r]').forEach(b=>{b.classList.toggle('ok',Number(b.dataset.r)===r)});
+  if(LS.k==='yt')yc('setPlaybackRate',[r]);const v=$id('vd');if(v)v.playbackRate=r}
+function skip(s){if(LS.k==='yt')yc('seekTo',[Math.max(0,LS.t+s),true]);const v=$id('vd');if(v)v.currentTime=Math.max(0,v.currentTime+s)}
+function ttsSay(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(LS.s[LS.i]);u.lang='en-US';u.rate=LS.r;speechSynthesis.speak(u)}catch(e){}}
+
+function lstart(m){const t=$id('tr').value.replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g,' ');
+  LS.s=t.split(/\n+|(?<=[.!?])\s+/).map(x=>x.replace(/\s+/g,' ').trim()).flatMap(x=>{const w=x.split(' ');if(w.length<=25)return[x];const o=[];for(let i=0;i<w.length;i+=12)o.push(w.slice(i,i+12).join(' '));return o}).filter(x=>x.split(' ').length>=2);
+  if(!LS.s.length){$id('lp').innerHTML='<div class="mute" style="margin-top:8px">Hãy dán lời thoại tiếng Anh (hoặc chọn bài mẫu) trước.</div>';return}
+  LS.m=m;LS.i=0;LS.sc=[];lshow()}
+function lshow(){const s=LS.s[LS.i],d=LS.m==='d';SP.txt='';SP.dur=0;SP.rec=false;
+  $id('lp').innerHTML=`<div class="card"><span class="tag">${d?'Chép chính tả':'Shadowing'} ${LS.i+1}/${LS.s.length}</span>
+  ${d?'':`<div class="sent"><b>${esc(s)}</b></div>`}
+  <button class="say" style="font-size:48px" onclick="ttsSay()">🔊</button>
+  <div class="mute" style="text-align:center">${d?'Nghe rồi gõ lại câu bạn nghe được.':'Nghe một lần, rồi nói theo ngay, bắt chước nhịp và ngữ điệu.'} Tốc độ ${LS.r}x</div>
+  ${d?'':'<button class="btn alt" id="mic" onclick="mic()">🎤 Bắt đầu nói theo</button><div class="mute" id="mt" style="text-align:center"></div>'}
+  <textarea id="tx" rows="3" style="${TA}" placeholder="${d?'Gõ câu bạn nghe được…':'Lời bạn nói sẽ hiện ở đây (hoặc tự gõ)'}" oninput="SP.txt=this.value"></textarea>
+  <button class="btn" onclick="lcheck()">Kiểm tra</button><div id="lr"></div></div>`;
+  $id('lp').scrollIntoView({behavior:'smooth'})}
+const toks=s=>(s.toLowerCase().replace(/’/g,"'").match(/[a-z0-9']+/g)||[]);
+function cmp(a,b){const A=toks(a),B=toks(b),m=A.length,n=B.length,d=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=A[i-1]===B[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
+  let i=m,j=n;const ok=Array(m).fill(0),ex=[];
+  while(i>0&&j>0){if(A[i-1]===B[j-1]){ok[i-1]=1;i--;j--}else if(d[i-1][j]>=d[i][j-1])i--;else{ex.push(B[j-1]);j--}}
+  while(j>0){ex.push(B[j-1]);j--}
+  return{ok,A,ex:ex.reverse(),acc:m?Math.round(d[m][n]/m*100):0}}
+async function lcheck(){if(SP.rec)await stopMic();
+  const s=LS.s[LS.i],said=$id('tx').value.trim();if(!said)return;
+  const r=cmp(s,said),xp=Math.round(r.acc/10),last=LS.i>=LS.s.length-1;LS.sc.push(r.acc);S.xp+=xp;save();
+  $id('lr').innerHTML=`<div class="fb ${r.acc>=80?'ok':'no'}" style="margin-top:10px">${r.acc}% chính xác · +${xp} XP</div>
+  <div class="sent" style="font-size:18px">${r.A.map((w,i)=>`<span style="color:var(--${r.ok[i]?'g':'r'});${r.ok[i]?'':'text-decoration:underline'}">${esc(w)}</span>`).join(' ')}</div>
+  ${r.ex.length?`<div class="mute">Từ thừa: ${esc(r.ex.join(', '))}</div>`:''}
+  <div class="row"><button class="btn alt" style="flex:1" onclick="ttsSay()">🔊 Nghe lại</button><button class="btn" style="flex:1" onclick="${last?'lend()':'LS.i++;lshow()'}">${last?'Xem kết quả':'Câu tiếp'}</button></div>`}
+function lend(){const a=Math.round(LS.sc.reduce((x,y)=>x+y,0)/LS.sc.length);
+  $id('lp').innerHTML=`<div class="card" style="text-align:center"><div class="big">🎧</div><h1>Hoàn thành!</h1><p>Độ chính xác trung bình: <b>${a}%</b> trên ${LS.sc.length} câu.</p>
+  <button class="btn" onclick="lstart('${LS.m}')">Luyện lại</button><button class="btn alt" onclick="lstart('${LS.m==='d'?'s':'d'}')">Đổi sang ${LS.m==='d'?'shadowing':'chép chính tả'}</button></div>`}
+
+/* ===== Phụ đề tự động & lặp đoạn ===== */
+let AS={on:false};
+function asOff(){AS.on=false;const b=$id('ag');if(b)b.textContent='🎙 Tạo phụ đề tự động'}
+function autoSub(){
+  const st=$id('as');if(LS.f&&!AS.on){autoFile();return}
+  if(AS.on){asOff();try{AS.r.stop()}catch(e){}st.textContent='Đã dừng. Hãy đọc lại và sửa lỗi trong ô lời thoại.';return}
+  if(!SR){st.textContent='Trình duyệt hoặc app này không hỗ trợ nhận giọng nói tự động (thường gặp trên app điện thoại). Hãy mở link bằng Chrome hoặc Edge trên máy tính. Hoặc chép tay: dùng nút ⏪ 5 giây hoặc lặp đoạn A–B, rồi gõ vào ô lời thoại.';return}
+  const tr=$id('tr'),r=AS.r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){const t=e.results[i][0].transcript.trim();if(t)tr.value+=(tr.value&&!tr.value.endsWith('\n')?'\n':'')+t}}};
+  r.onerror=e=>{if(e.error==='no-speech')return;asOff();st.textContent=({'not-allowed':'Micro đang bị chặn trong khung này.','service-not-allowed':'Micro đang bị chặn trong khung này.','network':'Nhận giọng nói cần kết nối mạng.','audio-capture':'Không tìm thấy micro.'}[e.error]||'Không bật được nhận giọng nói.')+' Bạn có thể chép tay vào ô lời thoại.'};
+  r.onend=()=>{if(AS.on){try{r.start()}catch(_){asOff()}}};
+  AS.on=true;$id('ag').textContent='⏹ Dừng tạo phụ đề';
+  st.textContent='Đang nghe… hãy phát video bằng loa ngoài, âm lượng vừa phải, nơi yên tĩnh. Mỗi cụm nghe được sẽ thành một dòng.';
+  let tk=null;try{const v=$id('vd');if(v&&v.captureStream)tk=v.captureStream().getAudioTracks()[0]}catch(_){}
+  try{tk?r.start(tk):r.start()}catch(e){try{r.start()}catch(_){asOff();st.textContent='Không bật được nhận giọng nói. Hãy chép tay vào ô lời thoại.'}}
+}
+function ab(k){const v=$id('vd'),ln=$id('ln');if(!v){ln.textContent='Lặp đoạn A–B chỉ dùng được với file chọn từ máy.';return}
+  if(k==='A'){LS.a=v.currentTime;LS.b=null;ln.textContent='Đã đặt điểm A. Phát tới cuối đoạn rồi bấm Đặt B.'}
+  else if(k==='B'){if(LS.a==null){ln.textContent='Hãy đặt điểm A trước.';return}LS.b=v.currentTime;v.currentTime=LS.a;v.play();ln.textContent='Đang lặp đoạn đã chọn. Bấm Hủy lặp để nghe tiếp.'}
+  else{LS.a=LS.b=null;ln.textContent='Đã hủy lặp.'}}
+
+function vd_loop(){const v=$id('vd');if(v)v.ontimeupdate=()=>{if(LS.a!=null&&LS.b!=null&&v.currentTime>=LS.b)v.currentTime=LS.a}}
+
+/* ===== Nhận dạng trên máy (Whisper) & kiểm tra micro ===== */
+const ART=!!window.claude;
+let ASRP=null;
+const stat=m=>{const e=$id('mt')||$id('as');if(e)e.textContent=m};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function asr(a){
+  if(ART)throw new Error('Tính năng này chỉ chạy ở bản độc lập, không chạy được trong khung của Claude.');
+  if(!ASRP){ASRP=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm').then(m=>m.pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{progress_callback:p=>{if(p.status==='progress')stat('Đang tải mô hình nhận dạng… '+Math.round(p.progress)+'% (chỉ lần đầu)')}}));ASRP.catch(()=>{ASRP=null})}
+  const p=await ASRP;stat('Đang nhận dạng giọng nói… trang có thể đứng hình một lúc.');
+  await new Promise(r=>setTimeout(r,60));
+  return p(a,{chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+}
+async function toPCM(b){
+  const ctx=new(window.AudioContext||window.webkitAudioContext)(),buf=await ctx.decodeAudioData(await b.arrayBuffer());
+  if(ctx.close)ctx.close();
+  const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),s=oc.createBufferSource();
+  s.buffer=buf;s.connect(oc.destination);s.start();return (await oc.startRendering()).getChannelData(0);
+}
+async function autoFile(){
+  const btn=$id('ag');btn.disabled=true;
+  try{stat('Đang đọc âm thanh từ file…');const pcm=await toPCM(LS.f);
+    const o=await asr(pcm),ch=(o.chunks&&o.chunks.length)?o.chunks:[{timestamp:[0],text:o.text}];
+    $id('tr').value=ch.map(c=>fmt(c.timestamp[0]||0)+' '+c.text.trim()).filter(x=>x.length>5).join('\n');
+    stat('Xong. Hãy đọc lại và sửa lỗi trong ô lời thoại, rồi bấm Shadowing hoặc Chép chính tả.');
+  }catch(e){stat('Không tạo được phụ đề: '+(e&&e.message||e))}
+  btn.disabled=false;
+}
+async function recStart(){
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=SP.mr=new MediaRecorder(st);SP.ch=[];
+    SP.rp=new Promise(res=>{SP.rres=res});
+    mr.ondataavailable=e=>SP.ch.push(e.data);
+    mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());
+      try{stat('Đang nhận dạng…');const o=await asr(await toPCM(new Blob(SP.ch)));SP.txt=((SP.txt||'')+' '+(o.text||'').trim()).trim();live('');stat('Xong. Bạn có thể sửa chữ trước khi chấm.')}
+      catch(e){stat('Không nhận dạng được: '+(e&&e.message||e))}
+      SP.rres()};
+    SP.t0=Date.now();mr.start();SP.rec=true;micUI();stat('Đang ghi âm… bấm Dừng khi nói xong.');
+  }catch(e){SP.rec=false;micUI();stat('Không mở được micro ('+(e.name||'lỗi')+'). Bấm “Kiểm tra micro” để biết lý do.')}
+}
+async function diag(){
+  const o=[],fr=window.top!==window.self;
+  o.push(window.isSecureContext?'HTTPS ✓':'Không phải HTTPS ✗');
+  o.push(fr?'Đang chạy trong khung nhúng':'Chạy độc lập ✓');
+  o.push(SR?'Có nhận giọng nói trình duyệt ✓':'Không có nhận giọng nói trình duyệt ✗');
+  stat('Đang thử bật micro…');let bad=false;
+  try{const p=await navigator.permissions.query({name:'microphone'});o.push('Quyền micro: '+p.state)}catch(e){}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());o.push('Mở micro được ✓')}
+  catch(e){bad=true;o.push('Mở micro thất bại ('+(e.name||'lỗi')+') ✗')}
+  stat(o.join(' · ')+(bad?' → '+((fr||ART)?'Micro bị chặn trong khung của Claude. Hãy dùng bản độc lập (file zip) mở trực tiếp bằng Chrome hoặc Safari.':'Hãy cho phép micro cho trang này (biểu tượng ổ khóa cạnh địa chỉ hoặc Cài đặt trình duyệt), rồi thử lại.'):''));
+}
+
+home();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
