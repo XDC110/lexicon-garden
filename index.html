@@ -474,7 +474,7 @@ function voice(){const all=(speechSynthesis.getVoices()||[]).filter(x=>/^en[-_]U
 function speak(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voice();u.lang='en-US';if(v)u.voice=v;u.rate=r||.9;speechSynthesis.speak(u)}catch(e){}}
 const act=k=>{S.act=S.act||{};S.act[k]=(S.act[k]||0)+1;save()};
 const hdr=t=>`<button class="opt" style="width:auto;padding:6px 12px" onclick="home()">← Trang chính</button><h1>${t}</h1><div class="mute">Trình độ: <b>${CL[S.lv||0]}</b> (đổi ở trang chính)</div>`;
-const aiBtn=(k,m)=>SP.ai?`<button class="btn alt" onclick="aiGen('${k}','${m}')">✨ Tạo nội dung mới bằng AI</button><div class="mute" id="ag2"></div>`:'<div class="mute" style="margin-top:10px;font-size:13px">Tạo nội dung mới bằng AI chỉ có khi mở trong Claude. Bản này dùng bộ bài có sẵn.</div>';
+const aiBtn=(k,m)=>SP.ai?`<button class="btn alt" onclick="aiGen('${k}','${m}')">✨ Tạo nội dung mới bằng AI</button><div class="mute" id="ag2"></div>`:'<button class="btn alt" onclick="aiSettings()">🤖 Bật AI (dán key riêng)</button><div class="mute" style="font-size:13px">Để tạo bài mới và chấm điểm bằng AI. Hiện đang dùng bộ bài có sẵn.</div>';
 
 function home(){const L=S.lv||0;
   app.innerHTML=`<h1>🌱 Lexicon</h1><div class="mute">Học tiếng Anh theo 4 kỹ năng</div>
@@ -485,7 +485,8 @@ function home(){const L=S.lv||0;
   <button class="btn alt" style="margin:0" onclick="hearMenu()">🎧 Nghe</button><button class="btn alt" style="margin:0" onclick="speakHub()">🗣 Nói</button>
   <button class="btn alt" style="margin:0" onclick="readMenu()">📖 Đọc</button><button class="btn alt" style="margin:0" onclick="writeMenu()">✍️ Viết</button>
   <button class="btn alt" style="margin:0" onclick="vocabHome()">🌱 Từ vựng</button><button class="btn alt" style="margin:0" onclick="testMenu()">🧪 Luyện đề</button>
-  <button class="btn alt" style="margin:0" onclick="roadmap()">🗺 Lộ trình</button><button class="btn alt" style="margin:0" onclick="settings()">🔊 Giọng đọc</button></div>`}
+  <button class="btn alt" style="margin:0" onclick="roadmap()">🗺 Lộ trình</button><button class="btn alt" style="margin:0" onclick="settings()">🔊 Giọng đọc</button>
+  <button class="btn alt" style="margin:0" onclick="aiSettings()">🤖 Cài đặt AI</button></div>`}
 function hearMenu(){app.innerHTML=hdr('🎧 Nghe')+`<button class="btn" onclick="lesson('l')">📻 Bài nghe ${CL[S.lv||0]} có câu hỏi</button><button class="btn alt" onclick="listenMenu()">🎬 Tự luyện: link YouTube/Instagram, file, shadowing, chép chính tả</button>`+aiBtn('p','l')}
 function readMenu(){app.innerHTML=hdr('📖 Đọc')+`<button class="btn" onclick="lesson('r')">📖 Bài đọc ${CL[S.lv||0]} có câu hỏi</button>`+aiBtn('p','r')}
 function speakHub(){app.innerHTML=hdr('🗣 Nói')+`<button class="btn" onclick="speakMenu('c')">🎤 Luyện giao tiếp</button><button class="btn alt" onclick="speakMenu('i')">🎓 IELTS Speaking Part 1</button><div class="mute" style="margin-top:10px;font-size:13px">Nếu micro không bật, chạm vào ô trả lời rồi dùng nút micro trên bàn phím.</div>`}
@@ -603,6 +604,33 @@ function showTr(){SS=LP.x.split(/(?<=[.!?])\s+/);
 function heardUI(){$id('tr2').innerHTML=`<textarea id="ht" rows="4" style="${TA}" placeholder="Gõ những gì bạn nghe được…"></textarea><button class="btn" onclick="heardCheck()">So với bản gốc</button><div id="hr"></div>`}
 function heardCheck(){const s=$id('ht').value.trim();if(!s)return;const r=cmp(LP.x,s);
   $id('hr').innerHTML=`<div class="fb ${r.acc>=80?'ok':'no'}" style="margin-top:10px">${r.acc}% từ khớp với bản gốc</div><div class="sent" style="font-size:18px">${r.A.map((w,i)=>`<span style="color:var(--${r.ok[i]?'g':'r'});${r.ok[i]?'':'text-decoration:underline'}">${esc(w)}</span>`).join(' ')}</div><div class="mute" style="font-size:13px">Xanh: bạn nghe đúng. Đỏ gạch chân: bạn nghe thiếu hoặc nghe sai.</div>`}
+
+/* ===== v5: AI bằng key riêng (BYOK) ===== */
+const KEYN='lexkey',MODELS=['claude-haiku-5-5','claude-sonnet-5-5'];
+const getKey=()=>{try{return JSON.parse(localStorage.getItem(KEYN)||'null')}catch(e){return null}};
+function mkAI(c){return{async json(prompt){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:c.m,max_tokens:1000,system:'You are an English teaching assistant. Reply with a single valid JSON object only: no markdown, no commentary.',messages:[{role:'user',content:prompt}]})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===401?'Key không đúng hoặc đã bị thu hồi':r.status===429?'Đã vượt giới hạn, hãy thử lại sau':(e.error&&e.error.message)||('Lỗi '+r.status))}
+  const d=await r.json(),t=(d.content||[]).map(x=>x.text||'').join('').replace(/```json|```/g,'').trim(),s=t.indexOf('{'),z=t.lastIndexOf('}');
+  return JSON.parse(t.slice(s,z+1))}}}
+function applyAI(){if(ART)return;const c=getKey();SP.ai=c&&c.k?mkAI(c):null}
+applyAI();
+function aiSettings(){const c=getKey()||{k:'',m:MODELS[0]};
+  if(ART){app.innerHTML=hdr('🤖 AI')+'<div class="mute">Đang mở trong Claude nên AI đã sẵn sàng, không cần key.</div>';return}
+  app.innerHTML=hdr('🤖 Cài đặt AI')+`<div class="mute">Dán API key Anthropic của bạn để bật chấm điểm AI, sửa lỗi và tạo bài mới. Key chỉ lưu trên thiết bị này và chỉ được gửi tới api.anthropic.com.</div>
+  <input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(c.k)}" style="text-align:left;font-size:16px">
+  <select id="am" style="${TA}">${MODELS.map(m=>`<option ${m===c.m?'selected':''}>${m}</option>`).join('')}</select>
+  <button class="btn" onclick="aiSave()">Lưu và kiểm tra</button><button class="btn alt" onclick="aiClear()">Xóa key</button>
+  <div class="mute" id="as2" style="margin-top:8px">${SP.ai?'AI đang bật ✓':'AI đang tắt'}</div>
+  <div class="mute" style="margin-top:12px;font-size:13px">Lưu ý: không đưa key vào file trên GitHub, chỉ dán trực tiếp vào trang này. Ai dùng chung điện thoại có thể xem được key. Mỗi lần dùng AI sẽ tính phí vào tài khoản API của bạn (haiku rẻ hơn sonnet). Nên đặt hạn mức chi tiêu trong tài khoản API.</div>`}
+async function aiSave(){const k=$id('ak').value.trim(),m=$id('am').value,st=$id('as2');
+  if(!k){st.textContent='Hãy dán key trước.';return}
+  try{localStorage.setItem(KEYN,JSON.stringify({k,m}))}catch(e){st.textContent='Không lưu được key trên trình duyệt này.';return}
+  applyAI();st.textContent='Đang kiểm tra…';
+  try{const j=await SP.ai.json('Return {"ok":true}');st.textContent=j&&j.ok?'Kết nối thành công, AI đã bật ✓':'Kết nối được nhưng kết quả lạ.'}
+  catch(e){st.textContent='Chưa dùng được: '+(e&&e.message||e)}}
+function aiClear(){try{localStorage.removeItem(KEYN)}catch(e){}SP.ai=null;aiSettings()}
 
 home();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
