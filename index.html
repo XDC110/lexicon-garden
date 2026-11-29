@@ -90,10 +90,254 @@ const W=[
 ['patient','kiên nhẫn','🧘','Please be ___; it takes time.']
 ].map(a=>({w:a[0],v:a[1],e:a[2],s:a[3]}));
 const X={borrow:[1,'v','/ˈbɑːroʊ/','borrow sth from sb','mượn cái gì của ai'],improve:[2,'v','/ɪmˈpruːv/','improve your + skill','cải thiện kỹ năng của bạn'],achieve:[2,'v','/əˈtʃiːv/','achieve a goal','đạt được mục tiêu'],challenge:[2,'n','/ˈtʃælɪndʒ/','face a challenge','đối mặt với thử thách'],reliable:[3,'adj','/rɪˈlaɪəbl/','a reliable source','một nguồn đáng tin cậy'],schedule:[1,'n','/ˈskedʒuːl/','on schedule / behind schedule','đúng tiến độ / trễ tiến độ'],suggest:[1,'v','/səˈdʒest/','suggest + V-ing','gợi ý làm gì'],appreciate:[3,'v','/əˈpriːʃieɪt/','appreciate + V-ing / sth','trân trọng việc gì'],avoid:[1,'v','/əˈvɔɪd/','avoid + V-ing','tránh làm gì'],delay:[3,'n','/dɪˈleɪ/','a delay in sth','sự chậm trễ về việc gì'],afford:[3,'v','/əˈfɔːrd/','can’t afford to + V','không đủ khả năng làm gì'],benefit:[3,'n','/ˈbenɪfɪt/','benefit from sth','hưởng lợi từ cái gì'],trust:[1,'v','/trʌst/','trust sb to + V','tin ai sẽ làm gì'],require:[3,'v','/rɪˈkwaɪər/','require sb to + V','yêu cầu ai phải làm gì'],manage:[2,'v','/ˈmænɪdʒ/','manage to + V','xoay xở làm được việc gì'],prevent:[3,'v','/prɪˈvent/','prevent sb from + V-ing','ngăn ai làm gì'],expect:[1,'v','/ɪkˈspekt/','expect sb to + V','mong ai làm gì'],compare:[2,'v','/kəmˈper/','compare A with B','so sánh A với B'],recommend:[2,'v','/ˌrekəˈmend/','recommend + V-ing','khuyên nên làm gì'],brave:[1,'adj','/breɪv/','be brave enough to + V','đủ dũng cảm để làm gì'],curious:[2,'adj','/ˈkjʊriəs/','be curious about sth','tò mò về điều gì'],lonely:[1,'adj','/ˈloʊnli/','feel lonely','cảm thấy cô đơn'],rough:[3,'adj','/rʌf/','have a rough time','trải qua giai đoạn khó khăn'],fluent:[3,'adj','/ˈfluːənt/','be fluent in + language','thành thạo một ngôn ngữ'],habit:[1,'n','/ˈhæbɪt/','get into the habit of + V-ing','tạo thói quen làm gì'],mistake:[1,'n','/mɪˈsteɪk/','make a mistake','mắc lỗi'],deadline:[2,'n','/ˈdedlaɪn/','meet a deadline','kịp hạn chót'],journey:[1,'n','/ˈdʒɜːrni/','go on a journey','bắt đầu một hành trình'],guilty:[2,'adj','/ˈɡɪlti/','feel guilty about sth','cảm thấy có lỗi về việc gì'],patient:[2,'adj','/ˈpeɪʃnt/','be patient with sb','kiên nhẫn với ai']};
-W.forEach(q=>{const x=X[q.w];q.l=x[0];q.p=x[1];q.i=x[2];q.k=x[3];q.kv=x[4]});
+const VOCAB_EXTRA=[
+// A1: everyday survival and first conversations
+['hello','xin chào','👋','Hello! My name is Anna.',1,'int','/həˈloʊ/','say hello to someone','chào ai đó','Chào hỏi'],
+['please','làm ơn, vui lòng','🙏','Could you help me, please?',1,'int','/pliːz/','Could you..., please?','Bạn có thể..., làm ơn không?','Chào hỏi'],
+['thank','cảm ơn','💐','Thank you for your time.',1,'v','/θæŋk/','thank someone for something','cảm ơn ai vì điều gì','Chào hỏi'],
+['sorry','xin lỗi, rất tiếc','🙇','Sorry, I am late.',1,'adj','/ˈsɑːri/','I am sorry for...','Tôi xin lỗi vì...','Chào hỏi'],
+['name','tên','🪪','What is your name?',1,'n','/neɪm/','What is your name?','Bạn tên là gì?','Chào hỏi'],
+['meet','gặp','🤝','Nice to meet you.',1,'v','/miːt/','Nice to meet you','Rất vui được gặp bạn','Chào hỏi'],
+['from','đến từ','📍','I am from Vietnam.',1,'prep','/frʌm/','be from + place','đến từ nơi nào','Giới thiệu bản thân'],
+['live','sống, sinh sống','🏠','I live in Hanoi.',1,'v','/lɪv/','live in + place','sống ở đâu','Giới thiệu bản thân'],
+['family','gia đình','👨‍👩‍👧','My family is quite small.',1,'n','/ˈfæməli/','a family of four','gia đình có bốn người','Gia đình'],
+['parent','cha hoặc mẹ','👪','A parent can help a child.',1,'n','/ˈperənt/','parents and children','cha mẹ và con cái','Gia đình'],
+['friend','bạn bè','🧑‍🤝‍🧑','A good friend listens to you.',1,'n','/frend/','make friends with someone','kết bạn với ai','Gia đình & bạn bè'],
+['home','nhà, tổ ấm','🏡','I usually stay at home on Sundays.',1,'n','/hoʊm/','at home','ở nhà','Nhà cửa'],
+['room','phòng','🛏️','My room is small but comfortable.',1,'n','/ruːm/','a living room / bedroom','phòng khách / phòng ngủ','Nhà cửa'],
+['clean','dọn dẹp; sạch','🧹','I clean my room every weekend.',1,'v','/kliːn/','clean the house','dọn nhà','Nhà cửa'],
+['cook','nấu ăn','🍳','I like to cook dinner.',1,'v','/kʊk/','cook a meal','nấu một bữa ăn','Đồ ăn'],
+['breakfast','bữa sáng','🍳','I have breakfast at seven.',1,'n','/ˈbrekfəst/','have breakfast','ăn sáng','Đồ ăn'],
+['lunch','bữa trưa','🥗','Where do you have lunch?',1,'n','/lʌntʃ/','have lunch','ăn trưa','Đồ ăn'],
+['dinner','bữa tối','🍲','We have dinner together.',1,'n','/ˈdɪnər/','have dinner','ăn tối','Đồ ăn'],
+['water','nước','💧','Could I have some water?',1,'n','/ˈwɔːtər/','a glass of water','một cốc nước','Đồ ăn'],
+['hungry','đói','🍽️','I am hungry. Let us eat.',1,'adj','/ˈhʌŋɡri/','feel hungry','cảm thấy đói','Đồ ăn'],
+['thirsty','khát','🥤','I am thirsty after the walk.',1,'adj','/ˈθɜːrsti/','feel thirsty','cảm thấy khát','Đồ ăn'],
+['menu','thực đơn','📋','Could I see the menu?',1,'n','/ˈmenjuː/','Could I see the menu?','Cho tôi xem thực đơn được không?','Ăn uống ngoài'],
+['order','gọi món; đặt hàng','📝','I would like to order a coffee.',1,'v','/ˈɔːrdər/','I would like to order...','Tôi muốn gọi...','Ăn uống ngoài'],
+['bill','hóa đơn','🧾','Could we have the bill, please?',1,'n','/bɪl/','Could we have the bill?','Cho chúng tôi xin hóa đơn','Ăn uống ngoài'],
+['buy','mua','🛍️','I need to buy some bread.',1,'v','/baɪ/','buy something from a shop','mua thứ gì ở cửa hàng','Mua sắm'],
+['price','giá cả','🏷️','What is the price of this bag?',1,'n','/praɪs/','What is the price?','Giá của món này là bao nhiêu?','Mua sắm'],
+['cash','tiền mặt','💵','Can I pay in cash?',1,'n','/kæʃ/','pay in cash','thanh toán bằng tiền mặt','Mua sắm'],
+['card','thẻ','💳','Can I pay by card?',1,'n','/kɑːrd/','pay by card','thanh toán bằng thẻ','Mua sắm'],
+['bus','xe buýt','🚌','I take the bus to work.',1,'n','/bʌs/','take the bus','đi xe buýt','Đi lại'],
+['train','tàu hỏa','🚆','The train leaves at nine.',1,'n','/treɪn/','catch a train','bắt chuyến tàu','Đi lại'],
+['ticket','vé','🎫','Where can I buy a ticket?',1,'n','/ˈtɪkɪt/','a one-way ticket','vé một chiều','Đi lại'],
+['station','nhà ga, trạm','🚉','The station is near my house.',1,'n','/ˈsteɪʃən/','the bus/train station','trạm xe buýt / nhà ga','Đi lại'],
+['street','đường phố','🛣️','Turn left at the next street.',1,'n','/striːt/','cross the street','băng qua đường','Chỉ đường'],
+['left','bên trái','⬅️','Turn left at the corner.',1,'adv','/left/','turn left','rẽ trái','Chỉ đường'],
+['right','bên phải; đúng','➡️','The bank is on your right.',1,'adv','/raɪt/','on the right','ở bên phải','Chỉ đường'],
+['straight','thẳng','⬆️','Go straight for two minutes.',1,'adv','/streɪt/','go straight ahead','đi thẳng về phía trước','Chỉ đường'],
+['today','hôm nay','📅','I am busy today.',1,'adv','/təˈdeɪ/','What are you doing today?','Hôm nay bạn làm gì?','Thời gian'],
+['tomorrow','ngày mai','🌅','See you tomorrow!',1,'adv','/təˈmɑːroʊ/','See you tomorrow','Hẹn gặp ngày mai','Thời gian'],
+['usually','thường xuyên','🔁','I usually walk to work.',1,'adv','/ˈjuːʒuəli/','usually do something','thường làm việc gì','Thói quen'],
+['help','giúp đỡ','🆘','Can you help me, please?',1,'v','/help/','Could you help me?','Bạn giúp tôi được không?','Yêu cầu & trợ giúp'],
+// A2–B1: useful everyday conversations
+['available','có sẵn, rảnh','🟢','Are you available this afternoon?',2,'adj','/əˈveɪləbl/','be available at + time','rảnh vào lúc nào','Lịch hẹn'],
+['appointment','cuộc hẹn','🗓️','I have a doctor’s appointment at ten.',2,'n','/əˈpɔɪntmənt/','make an appointment','đặt lịch hẹn','Lịch hẹn'],
+['cancel','hủy','❌','I need to cancel my booking.',2,'v','/ˈkænsəl/','cancel a meeting/booking','hủy cuộc họp/đặt chỗ','Lịch hẹn'],
+['reschedule','đổi lịch','🔄','Can we reschedule our meeting?',2,'v','/ˌriːˈskedʒuːl/','reschedule a meeting','đổi lịch cuộc họp','Lịch hẹn'],
+['prefer','thích hơn','⚖️','I prefer tea to coffee.',2,'v','/prɪˈfɜːr/','prefer A to B','thích A hơn B','Sở thích'],
+['favorite','yêu thích nhất','⭐','What is your favorite movie?',2,'adj','/ˈfeɪvərɪt/','my favorite + noun','... yêu thích nhất của tôi','Sở thích'],
+['enjoy','thích, tận hưởng','😊','I enjoy listening to podcasts.',2,'v','/ɪnˈdʒɔɪ/','enjoy + V-ing','thích làm việc gì','Sở thích'],
+['interested','quan tâm, hứng thú','👀','I am interested in learning English.',2,'adj','/ˈɪntrəstɪd/','be interested in + noun/V-ing','hứng thú với việc gì','Sở thích'],
+['weekend','cuối tuần','🏖️','What are your plans for the weekend?',2,'n','/ˌwiːkˈend/','at the weekend','vào cuối tuần','Thời gian rảnh'],
+['invitation','lời mời','💌','Thank you for the invitation.',2,'n','/ˌɪnvɪˈteɪʃən/','accept/decline an invitation','nhận/từ chối lời mời','Giao tiếp xã hội'],
+['actually','thực ra','💬','Actually, I have never been there.',2,'adv','/ˈæktʃuəli/','Actually, ...','Thực ra thì...','Nói chuyện tự nhiên'],
+['probably','có lẽ','🤔','I will probably stay home tonight.',2,'adv','/ˈprɑːbəbli/','will probably + verb','có lẽ sẽ làm gì','Nói chuyện tự nhiên'],
+['especially','đặc biệt là','✨','I like fruit, especially mangoes.',2,'adv','/ɪˈspeʃəli/','especially when...','đặc biệt là khi...','Nói chuyện tự nhiên'],
+['agree','đồng ý','🤝','I agree with your idea.',2,'v','/əˈɡriː/','agree with someone','đồng ý với ai','Ý kiến'],
+['disagree','không đồng ý','↔️','I see your point, but I disagree.',2,'v','/ˌdɪsəˈɡriː/','disagree with someone','không đồng ý với ai','Ý kiến'],
+['opinion','ý kiến, quan điểm','🗣️','In my opinion, it is a good idea.',2,'n','/əˈpɪnjən/','in my opinion','theo ý kiến của tôi','Ý kiến'],
+['reason','lý do','🔎','What is the reason for the delay?',2,'n','/ˈriːzən/','the reason why...','lý do tại sao...','Giải thích'],
+['probably','có lẽ','🤔','She is probably on her way.',2,'adv','/ˈprɑːbəbli/','probably because...','có lẽ bởi vì...','Giải thích'],
+['advice','lời khuyên','🧭','Could you give me some advice?',2,'n','/ədˈvaɪs/','give someone advice','đưa lời khuyên cho ai','Xin lời khuyên'],
+['recommendation','lời đề xuất','👍','Do you have a recommendation?',2,'n','/ˌrekəmenˈdeɪʃən/','make a recommendation','đưa ra đề xuất','Xin lời khuyên'],
+['experience','trải nghiệm, kinh nghiệm','🧳','It was a great experience.',2,'n','/ɪkˈspɪriəns/','have experience in...','có kinh nghiệm về...','Kể chuyện'],
+['remember','nhớ','🧠','I remember meeting her at school.',2,'v','/rɪˈmembər/','remember to do / doing','nhớ phải làm / nhớ đã làm','Kể chuyện'],
+['forget','quên','🫥','Do not forget to call me.',2,'v','/fərˈɡet/','forget to do something','quên làm việc gì','Kể chuyện'],
+['decide','quyết định','🎯','I want to decide where to go.',2,'v','/dɪˈsaɪd/','decide to do something','quyết định làm gì','Kế hoạch'],
+['plan','kế hoạch; lên kế hoạch','🗺️','I plan to travel next month.',2,'n','/plæn/','plan to do something','dự định làm gì','Kế hoạch'],
+['invite','mời','💌','I would like to invite you to dinner.',2,'v','/ɪnˈvaɪt/','invite someone to somewhere','mời ai đến đâu','Giao tiếp xã hội'],
+['introduce','giới thiệu','🙋','Let me introduce my colleague.',2,'v','/ˌɪntrəˈduːs/','introduce someone to someone','giới thiệu ai với ai','Giao tiếp xã hội'],
+['conversation','cuộc trò chuyện','💬','We had a long conversation.',2,'n','/ˌkɑːnvərˈseɪʃən/','have a conversation with','trò chuyện với ai','Giao tiếp xã hội'],
+['customer','khách hàng','🛒','The customer needs more information.',2,'n','/ˈkʌstəmər/','customer service','dịch vụ khách hàng','Công việc'],
+['colleague','đồng nghiệp','👩‍💻','A colleague works with you.',2,'n','/ˈkɑːliːɡ/','work with colleagues','làm việc với đồng nghiệp','Công việc'],
+['meeting','cuộc họp','👥','The meeting starts at nine.',2,'n','/ˈmiːtɪŋ/','attend a meeting','tham dự cuộc họp','Công việc'],
+['task','nhiệm vụ','📌','I have one task to finish today.',2,'n','/tæsk/','complete a task','hoàn thành nhiệm vụ','Công việc'],
+['problem','vấn đề','🧩','We need to solve this problem.',2,'n','/ˈprɑːbləm/','deal with a problem','xử lý một vấn đề','Giải quyết vấn đề'],
+['solution','giải pháp','💡','Let us find a solution.',2,'n','/səˈluːʃən/','find a solution to...','tìm giải pháp cho...','Giải quyết vấn đề'],
+['immediately','ngay lập tức','⚡','Please call me immediately.',2,'adv','/ɪˈmiːdiətli/','do something immediately','làm gì ngay lập tức','Tình huống thường gặp'],
+['instead','thay vào đó','🔁','Let us walk instead of taking a taxi.',2,'adv','/ɪnˈsted/','instead of + noun/V-ing','thay vì làm gì','So sánh & lựa chọn'],
+['although','mặc dù','🌦️','Although it was raining, we went out.',2,'conj','/ɔːlˈðoʊ/','although + sentence','mặc dù...','Nối ý'],
+['however','tuy nhiên','↩️','The hotel is nice. However, it is expensive.',2,'adv','/haʊˈevər/','..., however, ...','..., tuy nhiên, ...','Nối ý'],
+['comfortable','thoải mái','🛋️','These shoes are very comfortable.',2,'adj','/ˈkʌmftərbl/','feel comfortable','cảm thấy thoải mái','Mô tả'],
+// B1: confident, flexible conversation and workplace communication
+['convenient','thuận tiện','🚉','Online banking is very convenient.',3,'adj','/kənˈviːniənt/','It is convenient to...','Thật thuận tiện khi...','Đời sống'],
+['crowded','đông đúc','🚶','The bus is always crowded at rush hour.',3,'adj','/ˈkraʊdɪd/','a crowded place','một nơi đông đúc','Đời sống'],
+['environment','môi trường','🌳','We should protect the environment.',3,'n','/ɪnˈvaɪrənmənt/','protect the environment','bảo vệ môi trường','Xã hội'],
+['opportunity','cơ hội','🚪','This job is a great opportunity for me.',3,'n','/ˌɑːpərˈtuːnəti/','an opportunity to do something','cơ hội làm gì','Công việc & phát triển'],
+['responsibility','trách nhiệm','🧑‍⚖️','It is my responsibility to finish the report.',3,'n','/rɪˌspɑːnsəˈbɪləti/','take responsibility for','chịu trách nhiệm về','Công việc'],
+['priority','ưu tiên','🥇','My health is my top priority.',3,'n','/praɪˈɔːrəti/','a top priority','ưu tiên hàng đầu','Công việc & cuộc sống'],
+['deadline','hạn chót','⏰','We are working to meet the deadline.',3,'n','/ˈdedlaɪn/','meet/miss a deadline','kịp/trễ hạn chót','Công việc'],
+['feedback','phản hồi, góp ý','📝','Could you give me feedback on this draft?',3,'n','/ˈfiːdbæk/','give/receive feedback','đưa ra/nhận phản hồi','Công việc'],
+['negotiate','đàm phán','🤝','We need to negotiate the price.',3,'v','/nɪˈɡoʊʃieɪt/','negotiate with someone','đàm phán với ai','Công việc'],
+['clarify','làm rõ','🔍','Could you clarify what you mean?',3,'v','/ˈklærəfaɪ/','clarify a point','làm rõ một điểm','Giao tiếp công việc'],
+['mention','đề cập','🗨️','Please mention your main concern.',3,'v','/ˈmenʃən/','mention something to someone','đề cập điều gì với ai','Giao tiếp tự nhiên'],
+['explain','giải thích','🧠','Could you explain the process?',3,'v','/ɪkˈspleɪn/','explain something to someone','giải thích điều gì cho ai','Giao tiếp tự nhiên'],
+['realize','nhận ra','💡','I did not realize my mistake.',3,'v','/ˈriːəlaɪz/','realize that...','nhận ra rằng...','Kể chuyện'],
+['consider','cân nhắc','⚖️','Please consider this option.',3,'v','/kənˈsɪdər/','consider doing something','cân nhắc làm gì','Đưa ra quyết định'],
+['suggestion','lời gợi ý','💡','That is a useful suggestion.',3,'n','/səˈdʒestʃən/','make a suggestion','đưa ra lời gợi ý','Ý kiến'],
+['concern','mối lo ngại; quan tâm','⚠️','My main concern is the cost.',3,'n','/kənˈsɜːrn/','be concerned about','lo ngại về','Ý kiến & cảm xúc'],
+['confident','tự tin','💪','I feel more confident when I practise.',3,'adj','/ˈkɑːnfɪdənt/','feel confident about','cảm thấy tự tin về','Cảm xúc'],
+['nervous','lo lắng, hồi hộp','😬','I get nervous before presentations.',3,'adj','/ˈnɜːrvəs/','feel nervous about','hồi hộp về','Cảm xúc'],
+['disappointed','thất vọng','😞','I was disappointed with the result.',3,'adj','/ˌdɪsəˈpɔɪntɪd/','be disappointed with','thất vọng về','Cảm xúc'],
+['relieved','nhẹ nhõm','😌','I felt relieved after the exam.',3,'adj','/rɪˈliːvd/','feel relieved that...','cảm thấy nhẹ nhõm vì...','Cảm xúc'],
+['reasonable','hợp lý','⚖️','That sounds like a reasonable price.',3,'adj','/ˈriːzənəbl/','a reasonable explanation','một lời giải thích hợp lý','Đánh giá'],
+['specific','cụ thể','🎯','Could you give me a specific example?',3,'adj','/spəˈsɪfɪk/','be specific about','cụ thể về','Làm rõ ý'],
+['likely','có khả năng','📈','It is likely to rain this evening.',3,'adj','/ˈlaɪkli/','be likely to do something','có khả năng làm gì','Dự đoán'],
+['unlikely','khó có khả năng','📉','It is unlikely that he will come.',3,'adj','/ʌnˈlaɪkli/','be unlikely to do something','khó có khả năng làm gì','Dự đoán'],
+['despite','mặc dù','🌧️','Despite the rain, we enjoyed the trip.',3,'prep','/dɪˈspaɪt/','despite + noun/V-ing','mặc dù...','Nối ý'],
+['therefore','vì vậy','➡️','The road was closed; therefore, we took another route.',3,'adv','/ˈðerfɔːr/','..., therefore, ...','..., vì vậy, ...','Nối ý'],
+['otherwise','nếu không thì','⚠️','Leave now; otherwise, you will be late.',3,'adv','/ˈʌðərwaɪz/','do this; otherwise...','hãy làm điều này, nếu không...','Nối ý'],
+['beneficial','có lợi','🌱','Regular exercise is beneficial to your health.',3,'adj','/ˌbenɪˈfɪʃəl/','be beneficial to','có lợi cho','Sức khỏe'],
+['maintain','duy trì','🔧','It is important to maintain a healthy routine.',3,'v','/meɪnˈteɪn/','maintain a balance','duy trì sự cân bằng','Thói quen'],
+['improve','cải thiện','📈','I want to improve my speaking skills.',3,'v','/ɪmˈpruːv/','improve your skills','cải thiện kỹ năng','Phát triển bản thân'],
+['achieve','đạt được','🏆','Small steps help you achieve your goals.',3,'v','/əˈtʃiːv/','achieve a goal','đạt được mục tiêu','Phát triển bản thân'],
+['overcome','vượt qua','🧗','You can overcome this difficulty.',3,'v','/ˌoʊvərˈkʌm/','overcome a difficulty','vượt qua khó khăn','Phát triển bản thân'],
+['manage','quản lý, xoay xở','🎛️','I find it hard to manage my time.',3,'v','/ˈmænɪdʒ/','manage to do something','xoay xở làm được việc gì','Công việc & cuộc sống'],
+['approach','cách tiếp cận; tiếp cận','🛤️','We need a different approach to this problem.',3,'n','/əˈproʊtʃ/','take an approach to','áp dụng cách tiếp cận','Giải quyết vấn đề'],
+['issue','vấn đề','📌','There is an issue with the payment.',3,'n','/ˈɪʃuː/','deal with an issue','xử lý một vấn đề','Giải quyết vấn đề'],
+['solution','giải pháp','🧩','We are looking for a practical solution.',3,'n','/səˈluːʃən/','a solution to a problem','giải pháp cho vấn đề','Giải quyết vấn đề'],
+['efficient','hiệu quả, năng suất','⚙️','This is a more efficient way to work.',3,'adj','/ɪˈfɪʃənt/','an efficient way to do something','một cách làm hiệu quả','Công việc'],
+['flexible','linh hoạt','🧘','My working hours are flexible.',3,'adj','/ˈfleksəbl/','a flexible schedule','lịch trình linh hoạt','Công việc'],
+['reliable','đáng tin cậy','🛡️','We need a reliable source of information.',3,'adj','/rɪˈlaɪəbl/','a reliable person/source','người/nguồn đáng tin cậy','Đánh giá'],
+['relationship','mối quan hệ','❤️','A relationship needs communication.',3,'n','/rɪˈleɪʃənʃɪp/','build a relationship with','xây dựng mối quan hệ với','Giao tiếp xã hội']
+].map(([w,v,e,s,l,p,i,k,kv,topic])=>({w,v,e,s,l,p,i,k,kv,topic}));
+
+const VOCAB_MORE=[
+// Additional A1 conversation words
+['afternoon','buổi chiều','🌤️','I usually study in the afternoon.',1,'n','/ˌæftərˈnuːn/','in the afternoon','vào buổi chiều','Thời gian & kế hoạch'],
+['night','buổi tối, ban đêm','🌙','I do not go out at night.',1,'n','/naɪt/','at night','vào ban đêm','Thời gian & kế hoạch'],
+['week','tuần','🗓️','I work five days a week.',1,'n','/wiːk/','once a week','mỗi tuần một lần','Thời gian & kế hoạch'],
+['month','tháng','📆','My birthday is next month.',1,'n','/mʌnθ/','next month','tháng tới','Thời gian & kế hoạch'],
+['weather','thời tiết','🌦️','The weather is nice today.',1,'n','/ˈweðər/','What is the weather like?','Thời tiết thế nào?','Thời tiết & môi trường'],
+['sunny','có nắng','☀️','It is sunny and warm today.',1,'adj','/ˈsʌni/','a sunny day','một ngày nắng','Thời tiết & môi trường'],
+['rainy','có mưa','🌧️','It is rainy in July.',1,'adj','/ˈreɪni/','a rainy day','một ngày mưa','Thời tiết & môi trường'],
+['cold','lạnh','🥶','It is too cold outside.',1,'adj','/koʊld/','feel cold','cảm thấy lạnh','Thời tiết & môi trường'],
+['shirt','áo sơ mi','👕','I need a clean shirt.',1,'n','/ʃɜːrt/','wear a shirt','mặc áo sơ mi','Quần áo'],
+['shoes','giày','👟','These shoes are comfortable.',1,'n','/ʃuːz/','a pair of shoes','một đôi giày','Quần áo'],
+['size','kích cỡ','📏','Do you have this in a larger size?',1,'n','/saɪz/','What size do you wear?','Bạn mặc cỡ nào?','Mua sắm & dịch vụ'],
+['try','thử','🧪','Can I try this jacket on?',1,'v','/traɪ/','try something on','mặc thử món đồ','Mua sắm & dịch vụ'],
+['shop','cửa hàng; mua sắm','🏬','I need to go to the shop.',1,'n','/ʃɑːp/','go shopping','đi mua sắm','Mua sắm & dịch vụ'],
+['sleep','ngủ','😴','I try to sleep eight hours a night.',1,'v','/sliːp/','go to sleep','đi ngủ','Nhà cửa & thói quen'],
+['wake','thức dậy','⏰','I wake up early every day.',1,'v','/weɪk/','wake up','thức dậy','Nhà cửa & thói quen'],
+['start','bắt đầu','▶️','What time does the movie start?',1,'v','/stɑːrt/','start doing something','bắt đầu làm gì','Thời gian & kế hoạch'],
+['finish','hoàn thành, kết thúc','🏁','I finish work at five.',1,'v','/ˈfɪnɪʃ/','finish doing something','hoàn thành việc gì','Thời gian & kế hoạch'],
+['wait','đợi','⌛','Please wait here for a moment.',1,'v','/weɪt/','wait for someone','đợi ai','Giao tiếp & trợ giúp'],
+['call','gọi điện; gọi','📞','I will call you later.',1,'v','/kɔːl/','call someone back','gọi lại cho ai','Giao tiếp & quan hệ'],
+['message','tin nhắn','📩','I sent you a message.',1,'n','/ˈmesɪdʒ/','send a message','gửi tin nhắn','Giao tiếp & quan hệ'],
+['ask','hỏi, yêu cầu','❓','Can I ask you a question?',1,'v','/æsk/','ask someone a question','hỏi ai một câu','Giao tiếp & ý kiến'],
+['answer','trả lời; câu trả lời','💬','Please answer my question.',1,'v','/ˈænsər/','answer a question','trả lời câu hỏi','Giao tiếp & ý kiến'],
+['understand','hiểu','💡','I do not understand this word.',1,'v','/ˌʌndərˈstænd/','Do you understand?','Bạn có hiểu không?','Học tập & ngôn ngữ'],
+['repeat','lặp lại','🔁','Could you repeat that, please?',1,'v','/rɪˈpiːt/','repeat something slowly','lặp lại điều gì chậm hơn','Học tập & ngôn ngữ'],
+['speak','nói','🗣️','I speak a little English.',1,'v','/spiːk/','speak English','nói tiếng Anh','Học tập & ngôn ngữ'],
+['listen','nghe','👂','I listen to English every day.',1,'v','/ˈlɪsən/','listen to someone','lắng nghe ai','Học tập & ngôn ngữ'],
+['read','đọc','📖','I read before I go to bed.',1,'v','/riːd/','read a book','đọc sách','Học tập & ngôn ngữ'],
+['write','viết','✍️','Please write your name here.',1,'v','/raɪt/','write something down','ghi điều gì xuống','Học tập & ngôn ngữ'],
+['learn','học','📚','I want to learn English.',1,'v','/lɜːrn/','learn how to do something','học cách làm gì','Học tập & ngôn ngữ'],
+['practice','luyện tập','🏋️','I practice speaking every morning.',1,'v','/ˈpræktɪs/','practice speaking','luyện nói','Học tập & ngôn ngữ'],
+// Additional A2–B1 practical travel, health, shopping and digital vocabulary
+['reservation','đặt chỗ','🛎️','I have a reservation under the name Nguyen.',2,'n','/ˌrezərˈveɪʃən/','make a reservation','đặt chỗ','Du lịch & khách sạn'],
+['luggage','hành lý','🧳','Where can I collect my luggage?',2,'n','/ˈlʌɡɪdʒ/','carry your luggage','mang hành lý','Du lịch & khách sạn'],
+['passport','hộ chiếu','🛂','Please show me your passport.',2,'n','/ˈpæspɔːrt/','valid passport','hộ chiếu còn hiệu lực','Du lịch & khách sạn'],
+['flight','chuyến bay','✈️','My flight leaves at six.',2,'n','/flaɪt/','catch a flight','kịp chuyến bay','Du lịch & khách sạn'],
+['entrance','lối vào','🚪','The entrance is on the left.',2,'n','/ˈentrəns/','main entrance','lối vào chính','Du lịch & chỉ đường'],
+['exit','lối ra','🚪','Where is the nearest exit?',2,'n','/ˈeksɪt/','emergency exit','lối thoát hiểm','Du lịch & chỉ đường'],
+['receipt','biên lai','🧾','Could I have a receipt, please?',2,'n','/rɪˈsiːt/','keep the receipt','giữ lại hóa đơn','Mua sắm & dịch vụ'],
+['refund','hoàn tiền','💸','Can I get a refund?',2,'n','/ˈriːfʌnd/','ask for a refund','yêu cầu hoàn tiền','Mua sắm & dịch vụ'],
+['discount','giảm giá','🏷️','Is there a discount for students?',2,'n','/ˈdɪskaʊnt/','get a discount','được giảm giá','Mua sắm & dịch vụ'],
+['delivery','giao hàng','🚚','When will the delivery arrive?',2,'n','/dɪˈlɪvəri/','free delivery','giao hàng miễn phí','Mua sắm & dịch vụ'],
+['broken','bị hỏng','🛠️','My phone is broken.',2,'adj','/ˈbroʊkən/','be broken','bị hỏng','Dịch vụ & sự cố'],
+['repair','sửa chữa','🔧','Can you repair my laptop?',2,'v','/rɪˈper/','repair a device','sửa thiết bị','Dịch vụ & sự cố'],
+['pharmacy','hiệu thuốc','💊','Is there a pharmacy nearby?',2,'n','/ˈfɑːrməsi/','go to the pharmacy','đến hiệu thuốc','Sức khỏe & cuộc sống'],
+['fever','sốt','🌡️','I have a fever.',2,'n','/ˈfiːvər/','have a high fever','bị sốt cao','Sức khỏe & cuộc sống'],
+['cough','ho','🤧','I have had a cough for two days.',2,'n','/kɔːf/','have a cough','bị ho','Sức khỏe & cuộc sống'],
+['pain','cơn đau','🩹','I have a pain in my back.',2,'n','/peɪn/','feel pain','cảm thấy đau','Sức khỏe & cuộc sống'],
+['rest','nghỉ ngơi','🛌','You should get some rest.',2,'n','/rest/','get some rest','nghỉ ngơi một chút','Sức khỏe & cuộc sống'],
+['exercise','tập thể dục; bài tập','🏃','I exercise three times a week.',2,'v','/ˈeksərsaɪz/','do exercise','tập thể dục','Sức khỏe & cuộc sống'],
+['healthy','khỏe mạnh, lành mạnh','🥦','I want to have a healthy lifestyle.',2,'adj','/ˈhelθi/','a healthy lifestyle','lối sống lành mạnh','Sức khỏe & cuộc sống'],
+['traffic','giao thông','🚦','The traffic is heavy this morning.',2,'n','/ˈtræfɪk/','heavy traffic','giao thông đông đúc','Đi lại & chỉ đường'],
+['route','tuyến đường','🗺️','Which route is the fastest?',2,'n','/ruːt/','take a different route','đi tuyến đường khác','Đi lại & chỉ đường'],
+['rent','thuê','🔑','I rent a small apartment.',2,'v','/rent/','rent a room','thuê phòng','Nhà cửa & thói quen'],
+['electricity','điện','⚡','The electricity bill is too high.',2,'n','/ɪˌlekˈtrɪsəti/','electricity bill','hóa đơn tiền điện','Nhà cửa & thói quen'],
+['internet','mạng internet','🌐','The internet connection is slow.',2,'n','/ˈɪntərnet/','internet connection','kết nối internet','Công nghệ & đời sống'],
+['password','mật khẩu','🔐','I forgot my password.',2,'n','/ˈpæswɜːrd/','reset a password','đặt lại mật khẩu','Công nghệ & đời sống'],
+['account','tài khoản','👤','I need to create an account.',2,'n','/əˈkaʊnt/','create an account','tạo tài khoản','Công nghệ & đời sống'],
+['upload','tải lên','⬆️','Please upload the file here.',2,'v','/ˌʌpˈloʊd/','upload a file','tải tệp lên','Công nghệ & đời sống'],
+['download','tải xuống','⬇️','You can download the document.',2,'v','/ˌdaʊnˈloʊd/','download a file','tải tệp xuống','Công nghệ & đời sống'],
+['exchange','đổi, trao đổi','🔄','Can I exchange this shirt?',2,'v','/ɪksˈtʃeɪndʒ/','exchange something for something','đổi món này lấy món khác','Mua sắm & dịch vụ'],
+['complaint','lời phàn nàn','📣','I would like to make a complaint.',2,'n','/kəmˈpleɪnt/','make a complaint','đưa ra lời phàn nàn','Dịch vụ & sự cố'],
+// Additional B1 vocabulary for confident conversation and work
+['communicate','giao tiếp','🗣️','We need to communicate more clearly.',3,'v','/kəˈmjuːnɪkeɪt/','communicate with someone','giao tiếp với ai','Giao tiếp & quan hệ'],
+['express','diễn đạt, thể hiện','💬','It is important to express your ideas clearly.',3,'v','/ɪkˈspres/','express an opinion','bày tỏ quan điểm','Giao tiếp & ý kiến'],
+['respond','phản hồi, trả lời','↩️','Please respond to the email by Friday.',3,'v','/rɪˈspɑːnd/','respond to a message','phản hồi tin nhắn','Giao tiếp & quan hệ'],
+['interrupt','ngắt lời','✋','Sorry to interrupt, but I have a question.',3,'v','/ˌɪntəˈrʌpt/','interrupt someone','ngắt lời ai','Giao tiếp & quan hệ'],
+['emphasize','nhấn mạnh','📌','I want to emphasize one important point.',3,'v','/ˈemfəsaɪz/','emphasize the importance of','nhấn mạnh tầm quan trọng của','Giao tiếp & ý kiến'],
+['persuade','thuyết phục','🧠','I want to persuade my manager.',3,'v','/pərˈsweɪd/','persuade someone to do something','thuyết phục ai làm gì','Giao tiếp & ý kiến'],
+['encourage','khuyến khích','🌱','Please encourage your friend.',3,'v','/ɪnˈkɜːrɪdʒ/','encourage someone to do something','khuyến khích ai làm gì','Giao tiếp & quan hệ'],
+['cooperate','hợp tác','🤝','The two teams need to cooperate.',3,'v','/koʊˈɑːpəreɪt/','cooperate with someone','hợp tác với ai','Công việc & học tập'],
+['contribute','đóng góp','🧩','Everyone can contribute to the project.',3,'v','/kənˈtrɪbjuːt/','contribute to something','đóng góp cho điều gì','Công việc & học tập'],
+['organize','sắp xếp, tổ chức','🗂️','I need to organize my work schedule.',3,'v','/ˈɔːrɡənaɪz/','organize a meeting','tổ chức cuộc họp','Công việc & học tập'],
+['arrange','sắp xếp','📅','I will arrange a meeting for next week.',3,'v','/əˈreɪndʒ/','arrange a meeting','sắp xếp cuộc họp','Công việc & học tập'],
+['adapt','thích nghi','🦎','It takes time to adapt to a new environment.',3,'v','/əˈdæpt/','adapt to a change','thích nghi với thay đổi','Phát triển bản thân'],
+['adjust','điều chỉnh','🎚️','We may need to adjust our plan.',3,'v','/əˈdʒʌst/','adjust to something','điều chỉnh/thích nghi với điều gì','Giải quyết vấn đề'],
+['estimate','ước tính','🧮','Can you estimate the total cost?',3,'v','/ˈestɪmeɪt/','estimate the cost/time','ước tính chi phí/thời gian','Công việc & học tập'],
+['budget','ngân sách','💰','We need to stay within our budget.',3,'n','/ˈbʌdʒɪt/','stay within a budget','không vượt ngân sách','Công việc & học tập'],
+['income','thu nhập','💵','My monthly income has increased.',3,'n','/ˈɪnkʌm/','monthly income','thu nhập hàng tháng','Công việc & học tập'],
+['expense','chi phí','🧾','Travel is our biggest expense.',3,'n','/ɪkˈspens/','monthly expenses','chi phí hàng tháng','Công việc & học tập'],
+['contract','hợp đồng','📄','Please read the contract carefully.',3,'n','/ˈkɑːntrækt/','sign a contract','ký hợp đồng','Công việc & học tập'],
+['application','đơn ứng tuyển; ứng dụng','📨','I sent my job application yesterday.',3,'n','/ˌæplɪˈkeɪʃən/','submit an application','nộp đơn','Công việc & học tập'],
+['interview','phỏng vấn','🎙️','I have a job interview tomorrow.',3,'n','/ˈɪntərvjuː/','attend an interview','tham gia phỏng vấn','Công việc & học tập'],
+['employer','người sử dụng lao động','🏢','The employer offered me a new position.',3,'n','/ɪmˈplɔɪər/','employer and employee','người sử dụng lao động và nhân viên','Công việc & học tập'],
+['employee','nhân viên','🧑‍💼','The company needs one new employee.',3,'n','/ɪmˈplɔɪiː/','full-time employee','nhân viên toàn thời gian','Công việc & học tập'],
+['salary','lương','💳','The salary depends on experience.',3,'n','/ˈsæləri/','monthly salary','lương hàng tháng','Công việc & học tập'],
+['career','sự nghiệp','🧭','I want to build a career in data analysis.',3,'n','/kəˈrɪr/','career development','phát triển sự nghiệp','Công việc & học tập'],
+['qualification','bằng cấp, trình độ','🎓','The job requires a professional qualification.',3,'n','/ˌkwɑːlɪfɪˈkeɪʃən/','professional qualification','bằng cấp chuyên môn','Công việc & học tập'],
+['performance','hiệu suất, kết quả','📊','My manager reviewed my performance.',3,'n','/pərˈfɔːrməns/','job performance','hiệu quả công việc','Công việc & học tập'],
+['productivity','năng suất','📈','Taking breaks can improve productivity.',3,'n','/ˌproʊdʌkˈtɪvəti/','increase productivity','tăng năng suất','Công việc & học tập'],
+['obstacle','trở ngại','🧱','Lack of time is a major obstacle.',3,'n','/ˈɑːbstəkl/','overcome an obstacle','vượt qua trở ngại','Giải quyết vấn đề'],
+['strategy','chiến lược','♟️','We need a better strategy.',3,'n','/ˈstrætədʒi/','develop a strategy','xây dựng chiến lược','Giải quyết vấn đề'],
+['progress','tiến bộ, tiến triển','📶','You are making good progress.',3,'n','/ˈprɑːɡres/','make progress','có tiến bộ','Phát triển bản thân'],
+['outcome','kết quả','🏁','We are happy with the outcome.',3,'n','/ˈaʊtkʌm/','the final outcome','kết quả cuối cùng','Giải quyết vấn đề'],
+['impact','tác động','🌊','Social media has a big impact on young people.',3,'n','/ˈɪmpækt/','have an impact on','có tác động đến','Xã hội & môi trường'],
+['influence','ảnh hưởng','🧲','Friends can influence our decisions.',3,'v','/ˈɪnfluəns/','influence a decision','ảnh hưởng đến quyết định','Xã hội & môi trường'],
+['evidence','bằng chứng','🔬','We need evidence to support this idea.',3,'n','/ˈevɪdəns/','provide evidence','đưa ra bằng chứng','Học tập & tư duy'],
+['research','nghiên cứu','🔍','I did some research before the interview.',3,'n','/ˈriːsɜːrtʃ/','carry out research','tiến hành nghiên cứu','Học tập & tư duy'],
+['claim','khẳng định; tuyên bố','📢','The report makes an interesting claim.',3,'n','/kleɪm/','make a claim','đưa ra một nhận định','Học tập & tư duy'],
+['drawback','nhược điểm','➖','The main drawback is the high cost.',3,'n','/ˈdrɔːbæk/','a major drawback','một nhược điểm lớn','Giao tiếp & ý kiến'],
+['advantage','lợi thế, ưu điểm','➕','One advantage is that it saves time.',3,'n','/ədˈvæntɪdʒ/','an advantage of something','một ưu điểm của điều gì','Giao tiếp & ý kiến'],
+['disadvantage','bất lợi, nhược điểm','➖','One disadvantage is the high cost.',3,'n','/ˌdɪsədˈvæntɪdʒ/','a disadvantage of something','một nhược điểm của điều gì','Giao tiếp & ý kiến'],
+['significant','đáng kể, quan trọng','📍','There has been a significant improvement.',3,'adj','/sɪɡˈnɪfɪkənt/','a significant change','một thay đổi đáng kể','Đánh giá & so sánh'],
+['effective','hiệu quả','🎯','This is an effective way to learn vocabulary.',3,'adj','/ɪˈfektɪv/','an effective method','một phương pháp hiệu quả','Đánh giá & so sánh'],
+['appropriate','phù hợp, thích hợp','✅','Wear appropriate clothes for the interview.',3,'adj','/əˈproʊpriət/','appropriate for something','phù hợp với điều gì','Đánh giá & so sánh'],
+['essential','thiết yếu','⭐','Clear communication is essential at work.',3,'adj','/ɪˈsenʃəl/','be essential for/to','thiết yếu cho','Đánh giá & so sánh'],
+['gradually','dần dần','🐢','My listening skills are gradually improving.',3,'adv','/ˈɡrædʒuəli/','improve gradually','cải thiện dần dần','Phát triển bản thân'],
+['eventually','cuối cùng, rốt cuộc','🏁','Eventually, we found a solution.',3,'adv','/ɪˈventʃuəli/','eventually achieve something','cuối cùng đạt được điều gì','Kể chuyện & trải nghiệm'],
+['recently','gần đây','🕒','I recently started a new course.',3,'adv','/ˈriːsəntli/','have recently done something','gần đây đã làm gì','Kể chuyện & trải nghiệm'],
+['currently','hiện tại','📍','I am currently looking for a job.',3,'adv','/ˈkɜːrəntli/','currently working/studying','hiện đang làm việc/học tập','Kể chuyện & trải nghiệm'],
+['welcome','chào mừng; không có gì','🎉','You are welcome to join us.',1,'int','/ˈwelkəm/','You are welcome','Không có gì / Rất hoan nghênh','Chào hỏi & giới thiệu']
+].map(([w,v,e,s,l,p,i,k,kv,topic])=>({w,v,e,s,l,p,i,k,kv,topic}));
+VOCAB_EXTRA.push(...VOCAB_MORE);
+const knownWords=new Set(W.map(q=>q.w));
+W.push(...VOCAB_EXTRA.filter(q=>{if(knownWords.has(q.w))return false;knownWords.add(q.w);return true;}));
+const TOPIC_BY_WORD={borrow:'Mua sắm',improve:'Phát triển bản thân',achieve:'Phát triển bản thân',challenge:'Phát triển bản thân',reliable:'Đánh giá',schedule:'Công việc',suggest:'Ý kiến',appreciate:'Giao tiếp xã hội',avoid:'Thói quen',delay:'Đi lại',afford:'Mua sắm',benefit:'Phát triển bản thân',trust:'Giao tiếp xã hội',require:'Công việc',manage:'Công việc & cuộc sống',prevent:'Sức khỏe',expect:'Nói chuyện tự nhiên',compare:'Ý kiến',recommend:'Xin lời khuyên',brave:'Cảm xúc',curious:'Sở thích',lonely:'Cảm xúc',rough:'Cảm xúc',fluent:'Phát triển bản thân',habit:'Thói quen',mistake:'Phát triển bản thân',deadline:'Công việc',journey:'Đi lại',guilty:'Cảm xúc',patient:'Cảm xúc'};
+W.forEach(q=>{const x=X[q.w];if(x){q.l=x[0];q.p=x[1];q.i=x[2];q.k=x[3];q.kv=x[4]}q.topic=q.topic||TOPIC_BY_WORD[q.w]||'Giao tiếp chung'});
+const TOPIC_GROUP={'Chào hỏi':'Chào hỏi & giới thiệu','Giới thiệu bản thân':'Chào hỏi & giới thiệu','Gia đình':'Gia đình & quan hệ','Gia đình & bạn bè':'Gia đình & quan hệ','Nhà cửa':'Nhà cửa & thói quen','Thói quen':'Nhà cửa & thói quen','Đồ ăn':'Ăn uống & nhà hàng','Ăn uống ngoài':'Ăn uống & nhà hàng','Mua sắm':'Mua sắm & dịch vụ','Đi lại':'Đi lại & chỉ đường','Chỉ đường':'Đi lại & chỉ đường','Thời gian':'Thời gian & kế hoạch','Lịch hẹn':'Thời gian & kế hoạch','Kế hoạch':'Thời gian & kế hoạch','Sở thích':'Sở thích & cảm xúc','Thời gian rảnh':'Sở thích & cảm xúc','Cảm xúc':'Sở thích & cảm xúc','Ý kiến & cảm xúc':'Sở thích & cảm xúc','Giao tiếp xã hội':'Giao tiếp & quan hệ','Giao tiếp tự nhiên':'Giao tiếp & ý kiến','Nói chuyện tự nhiên':'Giao tiếp & ý kiến','Ý kiến':'Giao tiếp & ý kiến','Giải thích':'Giao tiếp & ý kiến','Xin lời khuyên':'Giao tiếp & ý kiến','So sánh & lựa chọn':'Giao tiếp & ý kiến','Nối ý':'Giao tiếp & ý kiến','Mô tả':'Giao tiếp & ý kiến','Đánh giá':'Giao tiếp & ý kiến','Làm rõ ý':'Giao tiếp & ý kiến','Dự đoán':'Giao tiếp & ý kiến','Công việc':'Công việc & học tập','Công việc & cuộc sống':'Công việc & học tập','Công việc & phát triển':'Công việc & học tập','Giao tiếp công việc':'Công việc & học tập','Kể chuyện':'Trải nghiệm & quyết định','Đưa ra quyết định':'Trải nghiệm & quyết định','Giải quyết vấn đề':'Giải quyết vấn đề','Yêu cầu & trợ giúp':'Trợ giúp & tình huống','Tình huống thường gặp':'Trợ giúp & tình huống','Sức khỏe':'Sức khỏe & cuộc sống','Đời sống':'Sức khỏe & cuộc sống','Xã hội':'Xã hội & môi trường','Phát triển bản thân':'Phát triển bản thân','Thời tiết & môi trường':'Xã hội & môi trường','Quần áo':'Mua sắm & dịch vụ','Du lịch & chỉ đường':'Du lịch & đi lại','Du lịch & khách sạn':'Du lịch & đi lại','Dịch vụ & sự cố':'Mua sắm & dịch vụ','Học tập & ngôn ngữ':'Học tập & phát triển','Học tập & tư duy':'Học tập & phát triển','Công nghệ & đời sống':'Đời sống & công nghệ','Giao tiếp & trợ giúp':'Giao tiếp & quan hệ','Trợ giúp & tình huống':'Giao tiếp & quan hệ','Đánh giá & so sánh':'Giao tiếp & ý kiến','Kể chuyện & trải nghiệm':'Trải nghiệm & quyết định'};
+W.forEach(q=>{q.topic=TOPIC_GROUP[q.topic]||q.topic;if(VOCAB_EXTRA.some(x=>x.w===q.w))q.s=q.s.replace(new RegExp('\\b'+q.w+'\\b','i'),'___')});
 W.sort((a,b)=>a.l-b.l);
-const LV={1:'Level 1 · Cơ bản',2:'Level 2 · Trung cấp',3:'Level 3 · Nâng cao'};
-const POS={v:'động từ',n:'danh từ',adj:'tính từ'};
+const LV={1:'A1 · Cơ bản',2:'A2 · Giao tiếp',3:'B1 · Mở rộng'};
+const POS={v:'động từ',n:'danh từ',adj:'tính từ',adv:'trạng từ',prep:'giới từ',conj:'liên từ',int:'thán từ'};
 const phraseQ=q=>`<span class="tag">Điền từ vào cụm / cấu trúc</span><div class="sent"><b>${q.k.replace(new RegExp(q.w,'gi'),'___')}</b></div><div class="mute" style="text-align:center">${q.kv}</div><input id="in" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ từ còn thiếu"><button class="btn" id="go" onclick="typed()">Kiểm tra</button>`;
 const IV=[0,1,3,7,16,35],STAGE=['🌰','🌱','🌿','🪴','🌳','🌸'],DAY=864e5;
 const app=document.getElementById('app');
@@ -115,33 +359,54 @@ let queue=[],total=0,done=0,right=0,combo=0,answered=false,gained=0;
 function vocabHome(){
   const now=Date.now(),seen=W.filter(q=>S.c[q.w]),due=seen.filter(q=>S.c[q.w].due<=now).length;
   const fresh=W.length-seen.length,bloom=seen.filter(q=>S.c[q.w].b>=5).length;
-  app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="home()">← Trang chính</button><h1>🌱 Từ vựng</h1><div class="mute">Gieo từ mới, ôn đúng lúc, nhìn khu vườn nở hoa.</div>
-  <div class="row" style="margin-top:12px"><div class="stat"><b>🔥 ${S.st}</b>ngày liên tiếp</div><div class="stat"><b>⭐ ${S.xp}</b>XP</div><div class="stat"><b>🌸 ${bloom}</b>từ đã nở</div></div>
-  <button class="btn" onclick="start()" ${due+fresh?'':'disabled'}>${due?`Ôn ${due} từ đến hạn`:'Gieo từ mới'}${due&&fresh?' + từ mới':''}</button>
-  <div class="mute" style="margin-top:6px">${due?'':'Chưa có từ đến hạn. '}Còn ${fresh} từ chưa gieo.</div>
-  <h2>Luyện nói &amp; nghe</h2><div class="row"><button class="btn alt" style="flex:1;margin-top:0" onclick="speakMenu('c')">🎤 Luyện giao tiếp</button><button class="btn alt" style="flex:1;margin-top:0" onclick="speakMenu('i')">🎓 IELTS Part 1</button></div>
-  <button class="btn alt" style="margin-top:8px" onclick="listenMenu()">🎧 Luyện nghe: shadowing &amp; chép chính tả</button>
-  ${[1,2,3].map(l=>{const L=W.filter(q=>q.l===l),n=L.filter(q=>S.c[q.w]&&S.c[q.w].b>=5).length;return `<h2>${LV[l]} <span class="mute">· ${n}/${L.length} đã nở</span></h2><div class="garden">${L.map(q=>{const c=S.c[q.w];return `<div class="plot"><span>${c?STAGE[c.b]:'⬜'}</span>${c?q.w:'???'}</div>`}).join('')}</div>`}).join('')}
+  const topics=[...new Set(W.map(q=>q.topic))];
+  app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="home()">← Trang chính</button><h1>🌱 Từ vựng giao tiếp</h1><div class="mute">Kho từ vựng thực hành theo chủ đề, cấp độ và lịch ôn cá nhân.</div>
+  <div class="row" style="margin-top:12px"><div class="stat"><b>📚 ${W.length}</b>từ & cụm từ</div><div class="stat"><b>⏰ ${due}</b>đến hạn ôn</div><div class="stat"><b>🌸 ${bloom}</b>đã thành thạo</div></div>
+  <button class="btn" onclick="start('smart')">▶ Ôn tập thông minh · tối đa 10 từ ôn + 5 từ mới</button>
+  <div class="row"><button class="btn alt" style="flex:1" onclick="start('due')" ${due?'':'disabled'}>🔁 Chỉ ôn ${due} từ đến hạn</button><button class="btn alt" style="flex:1" onclick="start('new')" ${fresh?'':'disabled'}>🌱 Học 5 từ mới</button></div>
+  <button class="btn alt" onclick="wordLibrary()">📖 Tra cứu toàn bộ từ vựng</button>
+  <div class="mute" style="margin-top:6px">Còn ${fresh} từ chưa học · Mỗi phiên ưu tiên nhớ lại chủ động, nghe phát âm và dùng từ trong câu.</div>
+  <h2>Chủ đề giao tiếp</h2><div class="row">${topics.map(t=>`<button class="opt" style="width:auto;flex:1 1 42%;font-size:14px;padding:9px" onclick="start('topic',${JSON.stringify(t)})">${esc(t)} · ${W.filter(q=>q.topic===t).length}</button>`).join('')}</div>
+  <h2>Tiến độ theo level</h2>${[1,2,3].map(l=>{const L=W.filter(q=>q.l===l),n=L.filter(q=>S.c[q.w]&&S.c[q.w].b>=5).length,studied=L.filter(q=>S.c[q.w]).length;return `<div class="card" style="margin:8px 0;padding:12px"><b>${LV[l]}</b><span class="mute"> · ${studied}/${L.length} đã học · ${n} thành thạo</span><div class="bar" style="margin:8px 0"><i style="width:${studied/L.length*100}%"></i></div><button class="btn alt" onclick="start('level',${l})">Học / ôn level này</button></div>`}).join('')}
   ${phraseBook()}
-  <h2>Vì sao cách học này hiệu quả?</h2>
+  <h2>Cách ôn để nhớ lâu</h2>
   <div class="card mute" style="margin-top:0;font-size:14px">
-  <b>Lặp lại ngắt quãng</b> – từ khó quay lại sớm, từ dễ thưa dần (1, 3, 7, 16, 35 ngày).<br>
-  <b>Nhớ lại chủ động</b> – bạn phải gõ/chọn từ, không chỉ đọc lại.<br>
-  <b>Học trong ngữ cảnh</b> – mỗi từ nằm trong câu hoàn chỉnh.<br>
-  <b>Mã hóa kép</b> – emoji hình ảnh + nghe phát âm.<br>
-  <b>Độ khó tăng dần</b> – chọn đáp án, rồi gõ gợi ý, rồi chỉ nghe và gõ.<br>
-  <b>Sửa lỗi ngay</b> – từ sai được đưa lại cuối phiên để nhớ lại.</div>
-  <button class="btn alt" onclick="if(confirm('Xóa tiến độ học, XP và thống kê lộ trình? Cài đặt giọng đọc, AI và nội dung vẫn được giữ.')){S={...S,c:{},xp:0,st:0,d:'',act:{}};save();home()}">Đặt lại tiến độ</button>`;
+  <b>1. Học ít nhưng đều:</b> tối đa 5 từ mới mỗi ngày; không cố nhồi hàng chục từ.<br>
+  <b>2. Nhớ trước khi xem:</b> nhìn nghĩa tiếng Việt hoặc nghe âm thanh, tự nói từ tiếng Anh rồi mới kiểm tra.<br>
+  <b>3. Dùng thành câu:</b> đọc ví dụ thành tiếng, thay thông tin bằng câu thật về bản thân.<br>
+  <b>4. Ôn đúng lịch:</b> sau khi trả lời đúng, từ quay lại sau 1 → 3 → 7 → 16 → 35 ngày. Trả lời sai sẽ quay lại trong phiên và được nhắc ôn sớm.<br>
+  <b>5. Ôn chủ động:</b> ưu tiên nói/viết từ mà không nhìn đáp án; không chỉ đọc danh sách.<br>
+  <b>Lịch 15 phút:</b> 5 phút ôn từ đến hạn + 5 phút học tối đa 5 từ mới + 5 phút tự đặt câu hoặc luyện hội thoại.</div>
+  <button class="btn alt" onclick="if(confirm('Xóa tiến độ học từ vựng, XP và thống kê lộ trình? Cài đặt giọng đọc, AI và nội dung vẫn được giữ.')){S={...S,c:{},xp:0,st:0,d:'',act:{}};save();vocabHome()}">Đặt lại tiến độ học</button>`;
 }
 
-function start(){
-  const now=Date.now();
-  let due=W.filter(q=>S.c[q.w]&&S.c[q.w].due<=now).sort((a,b)=>S.c[a.w].due-S.c[b.w].due).slice(0,8);
-  const nw=W.filter(q=>!S.c[q.w]).slice(0,due.length<5?5:2);
-  queue=shuf([...due,...nw]);total=queue.length;done=0;right=0;combo=0;gained=0;step();
+function wordLibrary(){
+  const topics=[...new Set(W.map(q=>q.topic))];
+  app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="vocabHome()">← Khu vườn</button><h1>📖 Sổ từ vựng</h1><div class="mute">Tra cứu nghĩa, phát âm, cụm từ và ví dụ. Có thể lọc theo chủ đề hoặc tìm từ.</div>
+  <input id="wordSearch" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." style="text-align:left;font-size:16px" oninput="renderWordLibrary()">
+  <select id="wordTopic" style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px" onchange="renderWordLibrary()"><option value="">Tất cả chủ đề</option>${topics.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>
+  <div id="wordResults" class="mute" style="margin-top:10px"></div>`;
+  renderWordLibrary();
+}
+function renderWordLibrary(){
+  const box=document.getElementById('wordResults');if(!box)return;
+  const term=(document.getElementById('wordSearch')?.value||'').trim().toLowerCase(),topic=document.getElementById('wordTopic')?.value||'';
+  const found=W.filter(q=>(!topic||q.topic===topic)&&(!term||[q.w,q.v,q.k,q.kv,q.s,q.topic].join(' ').toLowerCase().includes(term)));
+  box.innerHTML=`<b>${found.length} kết quả</b>`+(found.length?found.map(q=>{const c=S.c[q.w];return `<div class="card" style="margin:8px 0;padding:12px"><div class="row" style="align-items:center;justify-content:space-between"><div><span class="tag">${LV[q.l]}</span> <span class="tag">${esc(q.topic)}</span></div><span class="mute">${c?'Đã học · '+STAGE[c.b]:'Chưa học'}</span></div><div class="row" style="align-items:center;margin-top:7px"><b style="font-size:22px">${esc(q.w)}</b><span class="mute">${esc(q.i)} · ${POS[q.p]||q.p}</span><button class="say" style="margin:0 0 0 auto" onclick="say(this.dataset.word)" data-word="${esc(q.w)}">🔊</button></div><div>${esc(q.v)}</div><div class="mute" style="margin-top:6px">${esc(q.k)} · ${esc(q.kv)}</div><div style="margin-top:6px">${esc(full(q))}</div><button class="btn alt" onclick="start('single',${JSON.stringify(q.w)})">Luyện từ này</button></div>`}).join(''):'<div class="card">Không tìm thấy từ phù hợp.</div>');
 }
 
-function head(){return `<div class="row" style="align-items:center"><button class="opt" style="width:auto;margin:0;padding:6px 12px" onclick="vocabHome()">✕</button><div class="bar" style="flex:1"><i style="width:${done/total*100}%"></i></div><span class="mute">🔥${combo}</span></div>`}
+function start(mode='smart',value=''){
+  const now=Date.now(),matches=q=>mode==='topic'?q.topic===value:mode==='level'?q.l===value:mode==='single'?q.w===value:true;
+  if(mode==='single'){const one=W.find(q=>q.w===value);if(!one){vocabHome();return}queue=[one];total=1;done=0;right=0;combo=0;gained=0;step();return}
+  let due=W.filter(q=>matches(q)&&S.c[q.w]&&S.c[q.w].due<=now).sort((a,b)=>S.c[a.w].due-S.c[b.w].due).slice(0,10);
+  let nw=mode==='due'?[]:shuf(W.filter(q=>matches(q)&&!S.c[q.w])).slice(0,5);
+  if(mode==='due'&&!due.length){alert('Chưa có từ nào đến hạn ôn. Hãy học từ mới hoặc quay lại sau.');vocabHome();return}
+  queue=shuf([...due,...nw]);
+  if(!queue.length){alert('Bạn đã học hết từ trong mục này. Hãy chọn chủ đề khác hoặc ôn lại vào ngày đến hạn.');vocabHome();return}
+  total=queue.length;done=0;right=0;combo=0;gained=0;step();
+}
+
+function head(){return `<div class="row" style="align-items:center"><button class="opt" style="width:auto;margin:0;padding:6px 12px" onclick="vocabHome()">✕</button><div class="bar" style="flex:1"><i style="width:${done/total*100}%"></i></div><span class="mute">${done}/${total} · 🔥${combo}</span></div>`}
 
 function step(){
   if(!queue.length)return end();
@@ -184,7 +449,7 @@ function nextQ(){if(answered)step()}
 function end(){
   markStudyDay();
   app.innerHTML=`<div class="card" style="text-align:center"><div class="big">🌸</div><h1>Hoàn thành phiên học!</h1>
-  <p>Đúng ngay lần đầu: <b>${right}/${total}</b> từ<br>+${gained} XP · 🔥 ${S.st} ngày liên tiếp</p>
+  <p>Đúng ngay lần đầu: <b>${right}/${total}</b> từ<br>+${gained} XP · 🔥 ${S.st} ngày liên tiếp</p><div class="bar"><i style="width:${total?right/total*100:0}%"></i></div>
   <p class="mute">Ngày mai quay lại để ôn những từ đến hạn: đó là lúc việc ôn tập hiệu quả nhất.</p>
   <button class="btn" onclick="vocabHome()">Về khu vườn</button></div>`;
 }
