@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Lexicon Garden – ứng dụng luyện tiếng Anh theo 4 kỹ năng, từ vựng và lộ trình A1 đến C1.">
+<meta name="description" content="Lexicon Garden – ứng dụng học tiếng Anh A1–A2 theo từ vựng, ngữ pháp và 4 kỹ năng.">
 <meta name="color-scheme" content="light dark">
 <title>Lexicon Garden – Vườn từ vựng</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -346,7 +346,7 @@ try{const saved=JSON.parse(localStorage.getItem('lexgarden')||'null');if(saved&&
 if(!S.c||typeof S.c!=='object'||Array.isArray(S.c))S.c={};
 S.xp=Math.max(0,Math.floor(Number(S.xp)||0));
 S.st=Math.max(0,Math.floor(Number(S.st)||0));
-if(!Number.isInteger(S.lv)||S.lv<0||S.lv>4)S.lv=0;
+if(!Number.isInteger(S.lv)||S.lv<0||S.lv>=2)S.lv=0;
 if(!S.act||typeof S.act!=='object'||Array.isArray(S.act))S.act={};
 if(typeof S.d!=='string')S.d='';
 const save=()=>{try{localStorage.setItem('lexgarden',JSON.stringify(S))}catch(e){}};
@@ -356,18 +356,19 @@ const say=t=>speak(t,.9);
 const full=q=>q.s.replace('___',q.w);
 let queue=[],total=0,done=0,right=0,combo=0,answered=false,gained=0;
 
+function activeWords(){return W.filter(q=>q.l<=2)}
 function vocabHome(){
-  const now=Date.now(),seen=W.filter(q=>S.c[q.w]),due=seen.filter(q=>S.c[q.w].due<=now).length;
-  const fresh=W.length-seen.length,bloom=seen.filter(q=>S.c[q.w].b>=5).length;
-  const topics=[...new Set(W.map(q=>q.topic))];
+  const VW=activeWords(),now=Date.now(),seen=VW.filter(q=>S.c[q.w]),due=seen.filter(q=>S.c[q.w].due<=now).length;
+  const fresh=VW.length-seen.length,bloom=seen.filter(q=>S.c[q.w].b>=5).length;
+  const topics=[...new Set(VW.map(q=>q.topic))];
   app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="home()">← Trang chính</button><h1>🌱 Từ vựng giao tiếp</h1><div class="mute">Kho từ vựng thực hành theo chủ đề, cấp độ và lịch ôn cá nhân.</div>
-  <div class="row" style="margin-top:12px"><div class="stat"><b>📚 ${W.length}</b>từ & cụm từ</div><div class="stat"><b>⏰ ${due}</b>đến hạn ôn</div><div class="stat"><b>🌸 ${bloom}</b>đã thành thạo</div></div>
+  <div class="row" style="margin-top:12px"><div class="stat"><b>📚 ${VW.length}</b>từ & cụm từ A1–A2</div><div class="stat"><b>⏰ ${due}</b>đến hạn ôn</div><div class="stat"><b>🌸 ${bloom}</b>đã thành thạo</div></div>
   <button class="btn" onclick="start('smart')">▶ Ôn tập thông minh · tối đa 10 từ ôn + 5 từ mới</button>
   <div class="row"><button class="btn alt" style="flex:1" onclick="start('due')" ${due?'':'disabled'}>🔁 Chỉ ôn ${due} từ đến hạn</button><button class="btn alt" style="flex:1" onclick="start('new')" ${fresh?'':'disabled'}>🌱 Học 5 từ mới</button></div>
   <button class="btn alt" onclick="wordLibrary()">📖 Tra cứu toàn bộ từ vựng</button>
   <div class="mute" style="margin-top:6px">Còn ${fresh} từ chưa học · Mỗi phiên ưu tiên nhớ lại chủ động, nghe phát âm và dùng từ trong câu.</div>
-  <h2>Chủ đề giao tiếp</h2><div class="row">${topics.map(t=>`<button class="opt" style="width:auto;flex:1 1 42%;font-size:14px;padding:9px" onclick="start('topic',${JSON.stringify(t)})">${esc(t)} · ${W.filter(q=>q.topic===t).length}</button>`).join('')}</div>
-  <h2>Tiến độ theo level</h2>${[1,2,3].map(l=>{const L=W.filter(q=>q.l===l),n=L.filter(q=>S.c[q.w]&&S.c[q.w].b>=5).length,studied=L.filter(q=>S.c[q.w]).length;return `<div class="card" style="margin:8px 0;padding:12px"><b>${LV[l]}</b><span class="mute"> · ${studied}/${L.length} đã học · ${n} thành thạo</span><div class="bar" style="margin:8px 0"><i style="width:${studied/L.length*100}%"></i></div><button class="btn alt" onclick="start('level',${l})">Học / ôn level này</button></div>`}).join('')}
+  <h2>Chủ đề giao tiếp</h2><div class="row">${topics.map(t=>`<button class="opt" style="width:auto;flex:1 1 42%;font-size:14px;padding:9px" onclick="start('topic',${JSON.stringify(t)})">${esc(t)} · ${VW.filter(q=>q.topic===t).length}</button>`).join('')}</div>
+  <h2>Tiến độ theo level</h2>${[1,2].map(l=>{const L=VW.filter(q=>q.l===l),n=L.filter(q=>S.c[q.w]&&S.c[q.w].b>=5).length,studied=L.filter(q=>S.c[q.w]).length,target=l===1?'500–800 từ':'1.000–1.500 từ mới';return `<div class="card" style="margin:8px 0;padding:12px"><b>${LV[l]}</b><span class="mute"> · ${L.length} mục hiện có · mục tiêu ${target}</span><div class="mute" style="font-size:12px">${studied} đã học · ${n} thành thạo</div><div class="bar" style="margin:8px 0"><i style="width:${L.length/(l===1?500:1000)*100}%"></i></div><button class="btn alt" onclick="start('level',${l})">Học / ôn level này</button></div>`}).join('')}
   ${phraseBook()}
   <h2>Cách ôn để nhớ lâu</h2>
   <div class="card mute" style="margin-top:0;font-size:14px">
@@ -377,11 +378,11 @@ function vocabHome(){
   <b>4. Ôn đúng lịch:</b> sau khi trả lời đúng, từ quay lại sau 1 → 3 → 7 → 16 → 35 ngày. Trả lời sai sẽ quay lại trong phiên và được nhắc ôn sớm.<br>
   <b>5. Ôn chủ động:</b> ưu tiên nói/viết từ mà không nhìn đáp án; không chỉ đọc danh sách.<br>
   <b>Lịch 15 phút:</b> 5 phút ôn từ đến hạn + 5 phút học tối đa 5 từ mới + 5 phút tự đặt câu hoặc luyện hội thoại.</div>
-  <button class="btn alt" onclick="if(confirm('Xóa tiến độ học từ vựng, XP và thống kê lộ trình? Cài đặt giọng đọc, AI và nội dung vẫn được giữ.')){S={...S,c:{},xp:0,st:0,d:'',act:{}};save();vocabHome()}">Đặt lại tiến độ học</button>`;
+  <button class="btn alt" onclick="if(confirm('Xóa tiến độ học từ vựng, XP và thống kê hoạt động? Cài đặt giọng đọc, AI và nội dung vẫn được giữ.')){S={...S,c:{},xp:0,st:0,d:'',act:{}};save();vocabHome()}">Đặt lại tiến độ học</button>`;
 }
 
 function wordLibrary(){
-  const topics=[...new Set(W.map(q=>q.topic))];
+  const topics=[...new Set(activeWords().map(q=>q.topic))];
   app.innerHTML=`<button class="opt" style="width:auto;padding:6px 12px" onclick="vocabHome()">← Khu vườn</button><h1>📖 Sổ từ vựng</h1><div class="mute">Tra cứu nghĩa, phát âm, cụm từ và ví dụ. Có thể lọc theo chủ đề hoặc tìm từ.</div>
   <input id="wordSearch" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." style="text-align:left;font-size:16px" oninput="renderWordLibrary()">
   <select id="wordTopic" style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px" onchange="renderWordLibrary()"><option value="">Tất cả chủ đề</option>${topics.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>
@@ -391,15 +392,15 @@ function wordLibrary(){
 function renderWordLibrary(){
   const box=document.getElementById('wordResults');if(!box)return;
   const term=(document.getElementById('wordSearch')?.value||'').trim().toLowerCase(),topic=document.getElementById('wordTopic')?.value||'';
-  const found=W.filter(q=>(!topic||q.topic===topic)&&(!term||[q.w,q.v,q.k,q.kv,q.s,q.topic].join(' ').toLowerCase().includes(term)));
+  const found=activeWords().filter(q=>(!topic||q.topic===topic)&&(!term||[q.w,q.v,q.k,q.kv,q.s,q.topic].join(' ').toLowerCase().includes(term)));
   box.innerHTML=`<b>${found.length} kết quả</b>`+(found.length?found.map(q=>{const c=S.c[q.w];return `<div class="card" style="margin:8px 0;padding:12px"><div class="row" style="align-items:center;justify-content:space-between"><div><span class="tag">${LV[q.l]}</span> <span class="tag">${esc(q.topic)}</span></div><span class="mute">${c?'Đã học · '+STAGE[c.b]:'Chưa học'}</span></div><div class="row" style="align-items:center;margin-top:7px"><b style="font-size:22px">${esc(q.w)}</b><span class="mute">${esc(q.i)} · ${POS[q.p]||q.p}</span><button class="say" style="margin:0 0 0 auto" onclick="say(this.dataset.word)" data-word="${esc(q.w)}">🔊</button></div><div>${esc(q.v)}</div><div class="mute" style="margin-top:6px">${esc(q.k)} · ${esc(q.kv)}</div><div style="margin-top:6px">${esc(full(q))}</div><button class="btn alt" onclick="start('single',${JSON.stringify(q.w)})">Luyện từ này</button></div>`}).join(''):'<div class="card">Không tìm thấy từ phù hợp.</div>');
 }
 
 function start(mode='smart',value=''){
   const now=Date.now(),matches=q=>mode==='topic'?q.topic===value:mode==='level'?q.l===value:mode==='single'?q.w===value:true;
-  if(mode==='single'){const one=W.find(q=>q.w===value);if(!one){vocabHome();return}queue=[one];total=1;done=0;right=0;combo=0;gained=0;step();return}
-  let due=W.filter(q=>matches(q)&&S.c[q.w]&&S.c[q.w].due<=now).sort((a,b)=>S.c[a.w].due-S.c[b.w].due).slice(0,10);
-  let nw=mode==='due'?[]:shuf(W.filter(q=>matches(q)&&!S.c[q.w])).slice(0,5);
+  if(mode==='single'){const one=activeWords().find(q=>q.w===value);if(!one){vocabHome();return}queue=[one];total=1;done=0;right=0;combo=0;gained=0;step();return}
+  let due=activeWords().filter(q=>matches(q)&&S.c[q.w]&&S.c[q.w].due<=now).sort((a,b)=>S.c[a.w].due-S.c[b.w].due).slice(0,10);
+  let nw=mode==='due'?[]:shuf(activeWords().filter(q=>matches(q)&&!S.c[q.w])).slice(0,5);
   if(mode==='due'&&!due.length){alert('Chưa có từ nào đến hạn ôn. Hãy học từ mới hoặc quay lại sau.');vocabHome();return}
   queue=shuf([...due,...nw]);
   if(!queue.length){alert('Bạn đã học hết từ trong mục này. Hãy chọn chủ đề khác hoặc ôn lại vào ngày đến hạn.');vocabHome();return}
@@ -418,7 +419,7 @@ function step(){
     <button class="btn" onclick="S.c['${q.w}']={b:0,due:0};say('${q.w}');step()">Đã hiểu, thử nhớ ngay</button></div>`;
     say(q.w);return;
   }
-  const b=c.b,opts=()=>shuf([q,...shuf(W.filter(x=>x!==q)).slice(0,3)]);
+  const b=c.b,opts=()=>shuf([q,...shuf(activeWords().filter(x=>x!==q)).slice(0,3)]);
   let body='';
   if(b===0){body=`<span class="tag">Chọn từ đúng trong câu</span><div class="big">${q.e}</div><div class="sent">${q.s}</div><div class="mute" style="text-align:center">${q.v}</div>`+opts().map(o=>`<button class="opt" onclick="pick(this,'${o.w}')">${o.w}</button>`).join('')}
   else if(b===1){body=`<span class="tag">Nghĩa tiếng Việt → từ tiếng Anh</span><div class="big">${q.e}</div><div class="sent"><b>${q.v}</b></div>`+opts().map(o=>`<button class="opt" onclick="pick(this,'${o.w}')">${o.w}</button>`).join('')}
@@ -578,8 +579,8 @@ function showRes(r,t,src,n){
 /* ===== Cụm từ mỗi ngày ===== */
 function phraseBook(){
   const t0=new Date();t0.setHours(0,0,0,0);const td=t0.getTime();
-  if(!S.pd||!Array.isArray(S.po)||S.po.length!==W.length||S.po.some(w=>!W.some(q=>q.w===w))){S.pd=td;S.po=[1,2,3].flatMap(l=>shuf(W.filter(q=>q.l===l)).map(q=>q.w));save()}
-  const n=S.po.length,day=Math.max(0,Math.round((td-S.pd)/DAY)),idx=day%n,get=w=>W.find(x=>x.w===w),q=get(S.po[idx]);
+  if(!S.pd||!Array.isArray(S.po)||S.po.length!==activeWords().length||S.po.some(w=>!activeWords().some(q=>q.w===w))){S.pd=td;S.po=[1,2].flatMap(l=>shuf(activeWords().filter(q=>q.l===l)).map(q=>q.w));save()}
+  const n=S.po.length,day=Math.max(0,Math.round((td-S.pd)/DAY)),idx=day%n,get=w=>activeWords().find(x=>x.w===w),q=get(S.po[idx]);
   const past=S.po.slice(0,idx).reverse().map(get);
   return `<h2>📌 Cụm từ hôm nay <span class="mute">· ngày ${day+1}</span></h2>
   <div class="card" style="margin-top:0;text-align:center"><span class="tag">${LV[q.l]}</span>
@@ -731,7 +732,9 @@ async function diag(){
 }
 
 /* ===== v3: 4 kỹ năng, level A1-C1 ===== */
-const CL=['A1','A2','B1','B2','C1'],TGT=[30,50,90,150,220];
+const CL=['A1','A2','B1','B2','C1'],TGT=[40,90,90,150,220];
+const ACTIVE_LEVELS=2;
+function setLevel(i){if(!Number.isInteger(i)||i<0||i>=ACTIVE_LEVELS){alert('Level B1 trở lên đang khóa và sẽ được cập nhật sau.');return}S.lv=i;save();home()}
 const PB=[
 {t:'My Day',x:'My name is Anna. I get up at seven o’clock. I eat bread and drink milk for breakfast. Then I go to school by bus. I like English class. After school, I play football with my friends.',q:[['What time does Anna get up?',['Six','Seven','Eight'],1],['What does she drink?',['Tea','Milk','Juice'],1],['How does she go to school?',['By bus','By car','On foot'],0]],m:'Anna gets up at seven, goes to school by bus, and plays football after school.'},
 {t:'A Weekend Trip',x:'Last Saturday, my family went to the beach. We left home early because the traffic is bad in the afternoon. The weather was sunny, so we swam and built a sandcastle. For lunch, we had sandwiches. We came back home at six and everyone was very tired.',q:[['Why did they leave early?',['Traffic is bad later','It was too hot','The beach closes'],0],['What did they eat for lunch?',['Pizza','Sandwiches','Fish'],1],['How did they feel at the end?',['Tired','Angry','Bored'],0]],m:'The family spent a sunny day at the beach and came home tired.'},
@@ -747,7 +750,7 @@ const GB=[
 const WP=[['Introduce yourself in 4–5 sentences.','Describe your family.'],['Write about what you did last weekend.','Describe your favorite food.'],['Write an email to a friend inviting them to visit your city.','Do you prefer the city or the countryside? Why?'],['Some people think students should wear uniforms. Discuss your opinion.','Describe a problem in your area and suggest solutions.'],['To what extent does technology improve our relationships?','Should governments prioritise economic growth over environmental protection?']];
 const CONN=[['and','but','because'],['so','then','because','after that'],['however','although','for example','in addition'],['moreover','on the other hand','as a result','nevertheless'],['consequently','whereas','that said','to a large extent']];
 const TIPS=['Lần 1 chỉ nắm ý chính (ai, ở đâu, làm gì). Lần 2 tìm chi tiết như giờ, tên, đồ vật.','Chú ý từ chỉ thời gian và lý do (because, so, then).','Đọc câu hỏi trước, gạch từ khóa rồi nghe tìm đúng thông tin đó.','Cẩn thận đáp án gần giống: bài nghe hay dùng từ đồng nghĩa thay vì lặp lại y nguyên.','Nghe thái độ và lập luận của người nói; đáp án thường là ý khái quát chứ không phải chi tiết đơn lẻ.'];
-const RM=['Làm quen: câu đơn giản, từ vựng hằng ngày','Giao tiếp cơ bản: kể chuyện quá khứ, mô tả','Tự tin: nêu ý kiến, viết email, hội thoại dài','Học thuật: lập luận, nghe bài giảng, viết có cấu trúc','Thành thạo: ngôn ngữ trang trọng và tinh tế'];
+
 let LP=null,WQ='';
 /* giọng Anh-Mỹ */
 function voice(){const synth=window.speechSynthesis;if(!synth)return null;const all=(synth.getVoices()||[]).filter(x=>/^en[-_]US$/i.test(x.lang)).sort((a,b)=>/premium|enhanced/i.test(b.name)-/premium|enhanced/i.test(a.name));
@@ -786,17 +789,18 @@ function home(){cleanupActive();const L=S.lv||0;
   app.innerHTML=`<h1>🌱 Lexicon</h1><div class="mute">Học tiếng Anh theo 4 kỹ năng</div>
   <div class="row" style="margin-top:8px"><div class="stat"><b>🔥 ${S.st}</b>ngày</div><div class="stat"><b>⭐ ${S.xp}</b>XP</div></div>
   ${S.crashMsg?`<div class="fb no" style="font-weight:400;margin-top:10px">Lần trước trang bị tắt khi chép phụ đề (thiếu bộ nhớ). Mình đã hạ giới hạn xuống file dưới 20 MB (khoảng 1 phút). Phần chép dở được giữ lại trong ô lời thoại.<button class="btn alt" onclick="S.crashMsg=0;save();home()">Đã hiểu</button></div>`:''}
-  <h2>Trình độ của bạn</h2><div class="row">${CL.map((c,i)=>`<button class="opt ${i===L?'ok':''}" style="flex:1;margin:0;padding:10px;text-align:center" onclick="S.lv=${i};save();home()">${c}</button>`).join('')}</div>
+  <h2>Trình độ đang mở</h2><div class="row">${CL.slice(0,ACTIVE_LEVELS).map((c,i)=>`<button class="opt ${i===L?'ok':''}" style="flex:1;margin:0;padding:10px;text-align:center" onclick="setLevel(${i})">${c}</button>`).join('')}</div>
+  <div class="card" style="padding:12px;margin-top:8px"><b>🔒 B1 · B2 · C1</b><div class="mute">Các cấp độ này đang khóa và sẽ được bổ sung sau khi hoàn thiện A1–A2.</div></div>
   <div class="garden" style="grid-template-columns:1fr 1fr;margin-top:14px;gap:8px">
   <button class="btn alt" style="margin:0" onclick="hearMenu()">🎧 Nghe</button><button class="btn alt" style="margin:0" onclick="speakHub()">🗣 Nói</button>
   <button class="btn alt" style="margin:0" onclick="readMenu()">📖 Đọc</button><button class="btn alt" style="margin:0" onclick="writeMenu()">✍️ Viết</button>
   <button class="btn alt" style="margin:0" onclick="vocabHome()">🌱 Từ vựng</button><button class="btn alt" style="margin:0" onclick="testMenu()">🧪 Luyện đề</button>
-  <button class="btn alt" style="margin:0" onclick="roadmap()">🗺 Lộ trình</button><button class="btn alt" style="margin:0" onclick="settings()">🔊 Giọng đọc</button>
+  <button class="btn alt" style="margin:0" onclick="curriculum()">📚 Khung kiến thức A1–A2</button><button class="btn alt" style="margin:0" onclick="settings()">🔊 Giọng đọc</button>
   <button class="btn alt" style="margin:0" onclick="aiSettings()">🤖 Cài đặt AI</button>
   <button class="btn alt" style="margin:0" onclick="bgSettings()">🖼 Nền ảnh</button></div>`}
-function hearMenu(){app.innerHTML=hdr('🎧 Nghe')+`<button class="btn" onclick="lesson('l')">📻 Bài nghe ${CL[S.lv||0]} có câu hỏi</button><button class="btn alt" onclick="listenMenu()">🎬 Tự luyện: link YouTube/Instagram, file, shadowing, chép chính tả</button>`+aiBtn('p','l')}
-function readMenu(){app.innerHTML=hdr('📖 Đọc')+`<button class="btn" onclick="lesson('r')">📖 Bài đọc ${CL[S.lv||0]} có câu hỏi</button>`+aiBtn('p','r')}
-function speakHub(){app.innerHTML=hdr('🗣 Nói')+`<button class="btn" onclick="speakMenu('c')">🎤 Luyện giao tiếp</button><button class="btn alt" onclick="speakMenu('i')">🎓 IELTS Speaking Part 1</button><div class="mute" style="margin-top:10px;font-size:13px">Nếu micro không bật, chạm vào ô trả lời rồi dùng nút micro trên bàn phím.</div>`}
+function hearMenu(){if((S.lv||0)>=ACTIVE_LEVELS){setLevel(0);return}app.innerHTML=hdr('🎧 Nghe')+`<button class="btn" onclick="lesson('l')">📻 Bài nghe ${CL[S.lv||0]} có câu hỏi</button><button class="btn alt" onclick="listenMenu()">🎬 Tự luyện: link YouTube/Instagram, file, shadowing, chép chính tả</button>`+aiBtn('p','l')}
+function readMenu(){if((S.lv||0)>=ACTIVE_LEVELS){setLevel(0);return}app.innerHTML=hdr('📖 Đọc')+`<button class="btn" onclick="lesson('r')">📖 Bài đọc ${CL[S.lv||0]} có câu hỏi</button>`+aiBtn('p','r')}
+function speakHub(){if((S.lv||0)>=ACTIVE_LEVELS){setLevel(0);return}app.innerHTML=hdr('🗣 Nói')+`<button class="btn" onclick="speakMenu('c')">🎤 Luyện giao tiếp</button><button class="btn alt" onclick="speakMenu('i')">🎓 IELTS Speaking Part 1</button><div class="mute" style="margin-top:10px;font-size:13px">Nếu micro không bật, chạm vào ô trả lời rồi dùng nút micro trên bàn phím.</div>`}
 function settings(){const v=(window.speechSynthesis?.getVoices?.()||[]).filter(x=>/^en[-_]US$/i.test(x.lang)),cur=voice();
   app.innerHTML=hdr('🔊 Giọng đọc tự nhiên')+`
   <div class="card"><b>1. Giọng AI gần người thật – ElevenLabs</b>
@@ -836,7 +840,7 @@ function lessonQ(m){const lv=S.lv||0,ls=m==='l';
     ${ls?`<button class="btn alt" onclick="lessonDict('d')">✍️ Chép chính tả bài này</button><button class="btn alt" onclick="lessonDict('s')">🗣 Shadowing bài này</button>`:''}<button class="btn" onclick="lesson('${m}')">Bài khác</button>`})}
 function lessonDict(m){listenMenu();$id('tr').value=LP.x;lstart(m)}
 
-function writeMenu(pr){const lv=S.lv||0,P=WP[lv];WQ=pr||P[Math.floor(Math.random()*P.length)];
+function writeMenu(pr){if((S.lv||0)>=ACTIVE_LEVELS){setLevel(0);return}const lv=S.lv||0,P=WP[lv];WQ=pr||P[Math.floor(Math.random()*P.length)];
   app.innerHTML=hdr('✍️ Luyện viết')+`<div class="card"><span class="tag">${CL[lv]} · khoảng ${TGT[lv]} từ</span><div class="sent"><b>${esc(WQ)}</b></div><textarea id="wt" rows="9" style="${TA}" placeholder="Viết bài của bạn bằng tiếng Anh…"></textarea><button class="btn" onclick="wGrade()">Chấm điểm</button><button class="btn alt" onclick="writeMenu()">Đề khác</button>${SP.ai?`<button class="btn alt" onclick="aiGen('w')">✨ Đề mới bằng AI</button><div class="mute" id="ag2"></div>`:''}<div id="wr"></div></div>`}
 function localW(t,lv){
   const w=t.toLowerCase().match(/[a-z’']+/g)||[],n=w.length,u=new Set(w).size,sn=(t.match(/[.!?]+/g)||[]).length||1,j=' '+w.join(' ')+' ',cn=CONN.flat().filter(c=>j.includes(' '+c+' ')),lg=w.filter(x=>x.length>=8).length,T=TGT[lv],cl=x=>Math.max(1,Math.min(10,Math.round(x*10)/10)),is=[];
@@ -867,16 +871,34 @@ async function wGrade(){const t=$id('wt').value.trim(),lv=S.lv||0,n=(t.match(/\S
   ${r.better?`<h2>Bài mẫu nâng cấp</h2><div class="card" style="margin-top:0">${esc(r.better)}</div>`:''}
   <div class="mute" style="margin-top:10px;font-size:13px">${src==='ai'?'Chấm bởi AI.':'Chấm ước lượng bằng quy tắc (độ dài, từ nối, từ vựng, một số lỗi thường gặp), chưa hiểu được ý nghĩa và nhiều lỗi ngữ pháp.'} Điểm chỉ mang tính tham khảo.</div>`}
 
-function testMenu(){const lv=S.lv||0,P0=POOL(lv),p=P0[Math.floor(Math.random()*P0.length)],Q=[...shuf(GB[lv]).slice(0,5),...p.q.map(x=>[x[0],x[1],x[2],'',p.x])],t0=Date.now();
+function testMenu(){if((S.lv||0)>=ACTIVE_LEVELS){setLevel(0);return}const lv=S.lv||0,P0=POOL(lv),p=P0[Math.floor(Math.random()*P0.length)],Q=[...shuf(GB[lv]).slice(0,5),...p.q.map(x=>[x[0],x[1],x[2],'',p.x])],t0=Date.now();
   runQ(Q,'Đề '+CL[lv],(ok,n,wr)=>{const xp=ok*10,sec=Math.round((Date.now()-t0)/1000);S.xp+=xp;act('t'+lv);markStudyDay();
     app.innerHTML=hdr('Kết quả đề')+score(ok,n,xp)+`<div class="mute" style="text-align:center">Thời gian: ${Math.floor(sec/60)} phút ${sec%60} giây</div>${wr.length?'<h2>Câu cần xem lại</h2>'+wr.map(x=>`<div class="fb no" style="font-weight:400;margin-top:6px">${esc(x)}</div>`).join(''):'<div class="fb ok" style="margin-top:10px">Chính xác toàn bộ!</div>'}<button class="btn" onclick="testMenu()">Làm đề khác</button>`})}
-function roadmap(){const a=S.act||{};
-  app.innerHTML=hdr('🗺 Lộ trình')+CL.map((c,i)=>{const k=['l','s','r','w'].map(s=>a[s+i]||0),d=k.filter(x=>x>0).length,tests=a['t'+i]||0;
-    return `<div class="card" style="margin:8px 0;padding:12px"><b>${c}</b> <span class="mute">· ${RM[i]}</span><div class="bar" style="margin:8px 0"><i style="width:${d*25}%"></i></div><div class="mute" style="font-size:13px">${['Nghe','Nói','Đọc','Viết'].map((n,j)=>(k[j]?'✅ ':'⬜ ')+n+(k[j]?' ×'+k[j]:'')).join(' · ')}</div><div class="mute" style="font-size:13px;margin-top:5px">Luyện đề: ${tests} lượt</div></div>`}).join('')+
-  `<div class="mute">Gợi ý: luyện đủ Nghe, Nói, Đọc và Viết ở level hiện tại. Khi sẵn sàng, chọn level tiếp theo tại trang chính. Luyện đề là phần tự kiểm tra bổ sung, không thay thế kỹ năng Nói.</div><button class="btn" onclick="home()">Về trang chính</button>`}
+function curriculum(){
+ const topicsA1=['Greetings – Chào hỏi, giới thiệu','Personal information – Thông tin cá nhân','Family – Gia đình','Numbers – Số đếm, tuổi, giá tiền','Time – Giờ, ngày, tháng','Jobs – Nghề nghiệp','Countries – Quốc gia, quốc tịch','Food & Drinks – Đồ ăn, thức uống','Animals – Động vật','Colors – Màu sắc','Clothes – Quần áo','House – Nhà cửa, đồ vật','Daily routines – Hoạt động hằng ngày','Places – Địa điểm','Transportation – Phương tiện giao thông','Hobbies – Sở thích','Weather – Thời tiết','Body – Bộ phận cơ thể','Shopping – Mua sắm','Common adjectives – Tính từ thông dụng'];
+ const gramA1=['Đại từ nhân xưng: I, you, he, she…','Động từ to be: am, is, are','Danh từ số ít và số nhiều','Mạo từ: a, an, the','Tính từ sở hữu: my, your, his…','Đại từ sở hữu: mine, yours…','This, that, these, those','There is / There are','Thì hiện tại đơn','Thì hiện tại tiếp diễn','Can / Can’t','Have / Has','Giới từ vị trí: in, on, under…','Giới từ thời gian: at, in, on','Câu hỏi What, Where, Who, When','Câu hỏi Yes/No','Câu mệnh lệnh','Tính từ và trạng từ cơ bản','And, But, Or','Like / Love / Hate + V-ing'];
+ const topicsA2=['Education – Giáo dục','Career – Nghề nghiệp','Travel – Du lịch','Health – Sức khỏe','Exercise – Thể dục','Technology – Công nghệ','Entertainment – Giải trí','Environment – Môi trường','Relationships – Các mối quan hệ','Personality – Tính cách','Emotions – Cảm xúc','Housework – Việc nhà','Holidays – Ngày lễ','Shopping – Mua sắm nâng cao','Restaurant – Nhà hàng','Directions – Chỉ đường','Accommodation – Chỗ ở','Daily problems – Vấn đề thường ngày','Money – Tiền bạc','Social activities – Hoạt động xã hội'];
+ const gramA2=['Ôn tập hiện tại đơn','Ôn tập hiện tại tiếp diễn','Quá khứ đơn','Tương lai với will','Be going to','Hiện tại hoàn thành cơ bản','So sánh hơn','So sánh nhất','Must / Mustn’t','Should / Shouldn’t','Have to / Don’t have to','Could / Couldn’t','Some / Any','Much / Many / A lot of','Few / A few / Little / A little','Danh từ đếm được và không đếm được','Trạng từ chỉ tần suất','Trạng từ chỉ cách thức','Because / So / Although','Câu điều kiện loại 0 và loại 1 cơ bản','Động từ + to V / V-ing','Đại từ phản thân','Đại từ quan hệ Who / Which / That','Giới từ nâng cao','Câu hỏi Wh- nâng cao'];
+ const pronA1=['Bảng chữ cái và cách đánh vần','44 âm IPA cơ bản','Phân biệt nguyên âm và phụ âm','Âm cuối /s/, /z/, /t/, /d/','Đuôi số nhiều và động từ -s/-es','Trọng âm từ cơ bản','Nối âm đơn giản','Ngữ điệu câu hỏi và câu kể'];
+ const pronA2=['Ôn tập toàn bộ IPA','Trọng âm từ 2–3 âm tiết','Trọng âm câu','Nối âm trong hội thoại','Âm yếu (weak forms)','Ngữ điệu thể hiện cảm xúc','Phân biệt các âm dễ nhầm','Nghe và bắt chước người bản xứ'];
+ const goals=[['A1 · Nắm khoảng 500–800 từ thông dụng','A1 · Sử dụng các cấu trúc ngữ pháp A1','A1 · Giới thiệu bản thân 1–2 phút không cần nhìn tài liệu','A1 · Nghe hiểu hội thoại ngắn cơ bản','A1 · Viết đoạn văn 30–50 từ','A2 · Sử dụng khoảng 1.500–2.300 từ tích lũy','A2 · Sử dụng được các thì và cấu trúc A2','A2 · Giao tiếp trong tình huống đời sống','A2 · Nghe hiểu nội dung chính hội thoại quen thuộc','A2 · Viết đoạn văn hoặc email 80–100 từ']];
+ const goalList=goals[0],checked=S.curriculum||{};
+ const list=(arr)=>'<ol>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+ const skills=(items)=>'<table style="width:100%;border-collapse:collapse"><tbody>'+items.map(x=>'<tr><td style="padding:8px;border-bottom:1px solid var(--line);width:28%"><b>'+x[0]+'</b></td><td style="padding:8px;border-bottom:1px solid var(--line)">'+x[1]+'</td></tr>').join('')+'</tbody></table>';
+ const checklist=goalList.map((g,i)=>`<label style="display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:20px;height:20px;margin:2px 0;flex:none" ${checked[i]?'checked':''} onchange="toggleCurriculum(${i},this.checked)"><span>${esc(g)}</span></label>`).join('');
+ app.innerHTML=hdr('📚 Khung kiến thức A1–A2')+`<div class="card"><b>Mục tiêu tổng thể</b><p class="mute">Xây nền tảng giao tiếp trước khi chuyển lên B1 và học IELTS. Học đồng thời từ vựng, ngữ pháp, phát âm và 4 kỹ năng; bắt đầu nghe và nói ngay từ ngày đầu.</p><div class="row"><div class="stat"><b>500–800</b>A1 · từ tham khảo</div><div class="stat"><b>1.500–2.300</b>A2 · tích lũy</div></div><p class="mute" style="font-size:12px">Số lượng từ là mục tiêu tham khảo, không phải ngưỡng bắt buộc chính thức của CEFR. Từ vựng cần học cả cụm từ và cách dùng.</p></div>
+ <details open class="card"><summary><b>LEVEL A1 – Sơ cấp · Giao tiếp cơ bản</b></summary><p class="mute">Hiểu và sử dụng câu đơn giản trong cuộc sống hằng ngày.</p><h3>1. Từ vựng · mục tiêu 500–800 từ</h3>${list(topicsA1)}<h3>2. Ngữ pháp · 20 chủ điểm</h3>${list(gramA1)}<h3>3. Phát âm</h3>${list(pronA1)}<h3>4. Kỹ năng</h3>${skills([['Listening','Nghe hiểu câu ngắn, thông tin cá nhân'],['Speaking','Giới thiệu bản thân, gia đình, sở thích'],['Reading','Đọc đoạn văn 50–100 từ'],['Writing','Viết câu đơn, đoạn văn 30–50 từ']])}<h3>Hoàn thành A1 khi có thể</h3><ul><li>Giới thiệu bản thân trong 1–2 phút.</li><li>Hỏi và trả lời câu hỏi đơn giản.</li><li>Nói về công việc, gia đình, sở thích.</li><li>Gọi món, hỏi giá và hỏi đường.</li><li>Hiểu hội thoại ngắn, chậm và rõ.</li></ul></details>
+ <details class="card"><summary><b>LEVEL A2 – Sơ cấp nâng cao · Giao tiếp tình huống quen thuộc</b></summary><p class="mute">Diễn đạt suy nghĩ, kể chuyện đơn giản và giao tiếp trong các tình huống đời sống.</p><h3>1. Từ vựng · mục tiêu 1.000–1.500 từ mới</h3>${list(topicsA2)}<p><b>Ngoài từ đơn, cần học:</b></p><ul><li>Collocations: make a decision, take a break…</li><li>Phrasal verbs: wake up, get up, look for…</li><li>Word families: happy, happiness, unhappy…</li><li>Cụm từ giao tiếp thông dụng.</li><li>Từ đồng nghĩa và trái nghĩa cơ bản.</li></ul><h3>2. Ngữ pháp · 25 chủ điểm</h3>${list(gramA2)}<h3>3. Phát âm</h3>${list(pronA2)}<h3>4. Kỹ năng</h3>${skills([['Listening','Hiểu hội thoại về công việc, mua sắm, du lịch'],['Speaking','Nói về trải nghiệm, kế hoạch, quan điểm đơn giản'],['Reading','Đọc đoạn văn 150–250 từ'],['Writing','Viết đoạn văn, email ngắn 80–100 từ']])}<h3>Hoàn thành A2 khi có thể</h3><ul><li>Giao tiếp trong tình huống quen thuộc.</li><li>Kể lại sự việc đã xảy ra và nói về kế hoạch tương lai.</li><li>Trình bày sở thích kèm lý do.</li><li>Mô tả người, địa điểm và trải nghiệm.</li><li>Hiểu ý chính của hội thoại thông thường.</li></ul></details>
+ <details class="card"><summary><b>So sánh A1 và A2</b></summary>${skills([['Từ vựng','A1: 500–800 · A2: 1.500–2.300 từ tích lũy'],['Ngữ pháp','A1: Cơ bản · A2: Cơ bản mở rộng'],['Nghe','A1: Câu ngắn, chậm · A2: Hội thoại quen thuộc'],['Nói','A1: Câu đơn · A2: Đoạn hội thoại'],['Đọc','A1: 50–100 từ · A2: 150–250 từ'],['Viết','A1: 30–50 từ · A2: 80–100 từ'],['Giao tiếp','A1: Giới thiệu bản thân · A2: Giao tiếp đời sống']])}</details>
+ <div class="card"><b>Phân bổ 60 phút mỗi ngày</b>${skills([['10 phút','Ôn từ vựng cũ'],['15 phút','Học 5–10 từ mới và cụm từ'],['10 phút','Học ngữ pháp'],['15 phút','Nghe và luyện nói'],['5 phút','Đọc'],['5 phút','Viết và tự kiểm tra']])}<p class="mute">Khuyến nghị: học từ theo cụm, đặt câu với từ mới và luyện nghe – nói ngay từ đầu; không chỉ ghi nhớ danh sách từ và công thức.</p></div>
+ <div class="card"><b>Tiêu chuẩn hoàn thành A1 và A2</b><div class="mute" id="currprog">${Object.values(checked).filter(Boolean).length}/10 hoàn thành</div><div class="bar" style="margin:8px 0"><i id="currbar" style="width:${Object.values(checked).filter(Boolean).length*10}%"></i></div>${checklist}<button class="btn alt" onclick="if(confirm('Đặt lại bảng theo dõi A1–A2?')){S.curriculum={};save();curriculum()}">Đặt lại tiến độ</button></div>
+ <div class="card"><b>Sau khi hoàn thành A2</b><p class="mute">Mở khóa B1 sau khi hoàn thiện nền tảng A1–A2. Sau đó có thể xây dựng nền tảng IELTS 4.0–5.0 trước khi tiến tới mục tiêu IELTS 6.0.</p></div>`;
+}
+function toggleCurriculum(i,v){S.curriculum=S.curriculum||{};S.curriculum[i]=!!v;save();const n=Object.values(S.curriculum).filter(Boolean).length,p=$id('currprog'),b=$id('currbar');if(p)p.textContent=n+'/10 hoàn thành';if(b)b.style.width=(n*10)+'%'}
+
 async function aiGen(k,m){const lv=S.lv||0,st=$id('ag2');st.textContent='Đang tạo…';
   try{if(k==='w'){const j=await SP.ai.json(`Write ONE new writing task for CEFR ${CL[lv]} English learners (about ${TGT[lv]} words expected). Return ONLY JSON {"prompt":"..."}`);if(!j||typeof j.prompt!=='string'||j.prompt.trim().length<5)throw 0;writeMenu(j.prompt.trim().slice(0,500));return}
-    const j=await SP.ai.json(`Write a short passage (about ${[40,60,90,120,160][lv]} words) for CEFR ${CL[lv]} English learners and 3 multiple-choice questions with 3 options each. Return ONLY JSON {"t":"title","x":"passage","q":[["question",["a","b","c"],correctIndex]],"m":"one-sentence model summary"}`);
+    const j=await SP.ai.json(`Write a short passage (about ${[75,190,90,120,160][lv]} words) for CEFR ${CL[lv]} English learners and 3 multiple-choice questions with 3 options each. Return ONLY JSON {"t":"title","x":"passage","q":[["question",["a","b","c"],correctIndex]],"m":"one-sentence model summary"}`);
     j.q=(Array.isArray(j.q)?j.q:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Array.isArray(x[1])&&x[1].length===3&&x[1].every(v=>typeof v==='string')&&Number.isInteger(x[2])&&x[2]>=0&&x[2]<x[1].length).slice(0,3);
     if(typeof j.t!=='string'||typeof j.x!=='string'||!j.q.length)throw 0;S.gen=S.gen||{};S.gen[lv]=[j,...(S.gen[lv]||[])].slice(0,5);save();lesson(m)}
   catch(e){st.textContent='Không tạo được, hãy thử lại.'}}
@@ -934,6 +956,11 @@ const EXTRA=[
 {t:'Innovation and Unintended Consequences',x:'Innovation is commonly assessed by its intended benefits, but its wider effects may emerge only after adoption at scale. A platform designed to simplify communication, for example, may also intensify surveillance or concentrate market power. Responsible innovation therefore requires ongoing assessment, meaningful public scrutiny and mechanisms through which affected groups can challenge harmful outcomes.',q:[['When may wider effects emerge?',['Before an idea exists','After adoption at scale','Only in laboratories'],1],['What unintended effect might a communication platform create?',['Less electricity use','More local parks','Surveillance or concentrated market power'],2],['What does responsible innovation require?',['Ongoing assessment and public scrutiny','A single launch review','Avoiding public discussion'],0]],m:'Innovation needs continuous oversight because large-scale adoption can produce unintended social harms.'}
 ]
 ];
+EXTRA[1].push(
+{t:'A Better Way to Shop',x:'Last month, I decided to change the way I shop for food. Before that, I usually went to the supermarket without a list. I often bought things I did not need and forgot important items. Now I plan my meals for the week and write a shopping list before I leave home. I also compare prices and check special offers, but I do not buy something only because it is cheap. This new habit saves me money and time. It also helps me waste less food because I know what I already have in the kitchen. At first, planning took a little longer, but now it is part of my Sunday routine.',q:[['What problem did the speaker have before?',['Buying only healthy food','Forgetting items and buying unnecessary things','Shopping every day'],1],['When does the speaker plan meals?',['On Sunday','Every morning','On Friday'],0],['What is one result of the new habit?',['More food waste','Less free time','Saving money and time'],2]],m:'Planning meals and making a list helps the speaker shop more carefully and waste less food.'},
+{t:'Learning to Use Public Transport',x:'When Mai moved to a new city, she found public transport confusing. She did not know which bus to take or where to change lines. During her first week, she used taxis because they were easier, but the cost was high. Then a colleague showed her how to use a travel app. The app gives directions, shows bus times and tells passengers where to get off. Mai now takes the bus to work every day. She still leaves home early in case there is traffic, and she keeps some cash with her in case her phone battery is low. She says travelling by bus is cheaper and gives her a chance to learn more about the city.',q:[['Why did Mai use taxis at first?',['She had a lot of luggage','Public transport was confusing','The bus was free'],1],['Who helped Mai learn to use the app?',['A colleague','A bus driver','Her sister'],0],['Why does she leave home early?',['To buy breakfast','To avoid paying','In case there is traffic'],2]],m:'A travel app helped Mai understand public transport, save money and explore her new city.'},
+{t:'A Small Change for Better Health',x:'For a long time, David felt tired after work. He spent most evenings sitting on the sofa and watching videos. His friend suggested going for a short walk after dinner. David was not interested at first because he thought exercise had to be difficult. However, he agreed to try it for one week. They walked for twenty minutes each evening and talked about their day. After a few days, David began to sleep better and feel less stressed. He also started taking the stairs instead of the lift at work. He has not changed everything in his life, but he feels that small steps are easier to continue than big plans. Now he wants to keep this routine.',q:[['What did David usually do after work?',['Go swimming','Watch videos on the sofa','Cook with friends'],1],['How long did they walk each evening?',['Twenty minutes','Ten minutes','One hour'],0],['What lesson did David learn?',['Exercise must be difficult','Big plans always work','Small changes are easier to continue'],2]],m:'A short daily walk helped David feel healthier and showed him that small habits can make a difference.'}
+);
 const GX=[
 [['They ___ at home.',['is','are','am'],1,'They đi với are.'],['I have ___ cat.',['a','an','two'],0,'a + danh từ số ít bắt đầu bằng phụ âm.'],['He ___ tennis on Sunday.',['play','plays','playing'],1,'He + động từ thêm s.']],
 [['I am ___ than my sister.',['young','younger','youngest'],1,'So sánh hơn: younger.'],['She ___ TV when I called.',['watched','was watching','watches'],1,'Hành động đang diễn ra bị cắt ngang: quá khứ tiếp diễn.'],['We ___ go to the cinema tonight.',['are going to','going','goes to'],0,'Dự định: be going to.']],
@@ -949,7 +976,7 @@ const WX=[
 GB.forEach((g,i)=>g.push(...GX[i]));WP.forEach((g,i)=>g.push(...WX[i]));
 const POOL=l=>[PB[l],...PX[l],...EXTRA[l],...((S.gen||{})[l]||[])];
 let SS=[];
-function lesson(m){const lv=S.lv||0;let P=POOL(lv);if(P.length>1&&LP)P=P.filter(x=>x!==LP);
+function lesson(m){if((S.lv||0)>=ACTIVE_LEVELS){setLevel(0);return}const lv=S.lv||0;let P=POOL(lv);if(P.length>1&&LP)P=P.filter(x=>x!==LP);
   const p=LP=P[Math.floor(Math.random()*P.length)],ls=m==='l';
   app.innerHTML=hdr((ls?'🎧 Bài nghe ':'📖 Bài đọc ')+CL[lv])+`<div class="card"><b>${esc(p.t)}</b><div class="mute">Có ${POOL(lv).length} bài ở level này.</div>${ls?`<div class="mute" style="margin:8px 0">Mẹo: ${TIPS[lv]}</div><div class="row">${[.75,1].map(r=>`<button class="btn alt" style="flex:1;margin:0" onclick="speak(LP.x,${r})">🔊 Nghe ${r}x</button>`).join('')}</div><button class="btn alt" onclick="heardUI()">✍️ Gõ lại điều bạn nghe được rồi đối chiếu</button><button class="btn alt" onclick="showTr()">👁 Hiện lời bài nghe để kiểm tra</button><div id="tr2"></div>`:`<div class="sent" style="text-align:left;font-size:18px">${esc(p.x)}</div><button class="say" onclick="speak(LP.x,.9)">🔊</button>`}<button class="btn" onclick="lessonQ('${m}')">Làm câu hỏi</button></div>`}
 function showTr(){SS=LP.x.split(/(?<=[.!?])\s+/);
